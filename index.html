@@ -1,0 +1,2832 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Địa Lí 12 Pro - Hệ Thống Luyện Trắc Nghiệm Thông Minh</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              200: '#a7f3d0',
+              300: '#6ee7b7',
+              400: '#34d399',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Hiệu ứng chuyển cảnh mượt mà */
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-card {
+      animation: fadeSlideIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Thanh cuộn tinh gọn */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.4);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(100, 116, 139, 0.6);
+    }
+
+    /* Chống chọn văn bản nhầm khi bấm nút nhanh */
+    .no-select {
+      user-select: none;
+    }
+
+    /* Hiệu ứng nhịp đập khi tăng chuỗi làm đúng */
+    @keyframes streakPop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.22); }
+      100% { transform: scale(1); }
+    }
+    .streak-pop {
+      animation: streakPop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200 min-h-screen flex flex-col">
+
+  <!-- THANH ĐIỀU HƯỚNG TRÊN CÙNG (HEADER) -->
+  <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Logo & Tiêu đề -->
+      <button onclick="goHome()" class="flex items-center gap-3 text-left group focus:outline-none">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-md shadow-emerald-500/20 group-hover:scale-105 transition-transform">
+          <i class="fa-solid fa-earth-asia text-lg"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-extrabold text-base sm:text-lg tracking-tight text-slate-900 dark:text-white">Địa Lí 12 Pro</span>
+            <span class="hidden sm:inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">103 Câu Chuẩn</span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">Nông nghiệp • Lâm nghiệp & Thủy sản • Tổ chức lãnh thổ</p>
+        </div>
+      </button>
+
+      <!-- Cụm nút chức năng nhanh -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Huy hiệu Chuỗi làm đúng (Streak) trên Header -->
+        <div id="header-streak-badge" title="Chuỗi câu trả lời đúng liên tiếp (Kỷ lục cao nhất)" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-50 text-amber-600 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/60 transition">
+          <i class="fa-solid fa-fire text-orange-500"></i>
+          <span id="header-streak-count">0</span>
+          <span class="hidden lg:inline text-[11px] font-medium text-amber-600/80 dark:text-amber-400/80">(Kỷ lục: <span id="header-best-streak">0</span>)</span>
+        </div>
+
+        <!-- Nút Sổ tay câu sai trên Header -->
+        <button onclick="startMistakeQuiz()" id="header-mistake-btn" class="flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-rose-50 text-rose-600 hover:bg-rose-100 dark:bg-rose-950/60 dark:text-rose-300 dark:hover:bg-rose-900/60 border border-rose-200/80 dark:border-rose-800/60 transition">
+          <i class="fa-solid fa-bookmark"></i>
+          <span class="hidden md:inline">Sổ tay câu sai</span>
+          <span id="header-mistake-count" class="px-1.5 py-0.5 text-xs rounded-md bg-rose-600 text-white font-bold">0</span>
+        </button>
+
+        <!-- Nút Tải file web độc lập (.html) -->
+        <button onclick="exportStandaloneHTML()" title="Tải về file web độc lập (.html) để chạy riêng không cần Gemini" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-300 dark:hover:bg-emerald-900/60 border border-emerald-200/80 dark:border-emerald-800/60 transition">
+          <i class="fa-solid fa-download"></i>
+          <span class="hidden xl:inline">Tải file web độc lập (.html)</span>
+        </button>
+
+        <!-- Nút Hướng dẫn phím tắt -->
+        <button onclick="toggleShortcutModal(true)" title="Phím tắt làm bài" class="hidden sm:flex items-center justify-center w-10 h-10 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <i class="fa-regular fa-keyboard"></i>
+        </button>
+
+        <!-- Nút Đổi giao diện Sáng / Tối -->
+        <button onclick="toggleTheme()" id="theme-toggle" title="Đổi giao diện Sáng/Tối" class="flex items-center justify-center w-10 h-10 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <i id="theme-icon" class="fa-solid fa-moon"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- KHU VỰC NỘI DUNG CHÍNH -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ==================== 1. MÀN HÌNH DASHBOARD ==================== -->
+    <section id="view-dashboard" class="space-y-8 animate-card">
+      <!-- Banner giới thiệu & Chọn chế độ làm bài mặc định -->
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-600 via-teal-600 to-cyan-700 text-white p-6 sm:p-8 shadow-xl shadow-emerald-900/10">
+        <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+          <div class="max-w-2xl space-y-3">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-xs font-semibold">
+              <i class="fa-solid fa-sparkles text-amber-300"></i>
+              <span>Tích hợp đầy đủ bảng số liệu, biểu đồ & lời giải chi tiết</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">
+              Chinh phục trọn bộ 103 câu trắc nghiệm Địa Lí 12
+            </h1>
+            <p class="text-emerald-50 text-sm sm:text-base leading-relaxed">
+              Lựa chọn chế độ <strong>Luyện tập tức thì</strong> để xem giải thích ngay sau mỗi câu, hoặc <strong>Thi thử bấm giờ</strong> để rèn tâm lí phòng thi và phân tích điểm yếu.
+            </p>
+            <div class="pt-1 flex flex-wrap items-center gap-2.5">
+              <button onclick="exportStandaloneHTML()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur-sm border border-white/25 text-xs sm:text-sm font-bold text-white transition">
+                <i class="fa-solid fa-file-arrow-down text-amber-300"></i>
+                <span>Tải file web độc lập (.html) để mở link riêng / dùng offline</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Bộ chuyển đổi chế độ làm bài -->
+          <div class="bg-white/15 backdrop-blur-md p-4 rounded-2xl border border-white/20 shrink-0 space-y-3 min-w-[270px]">
+            <p class="text-xs font-bold uppercase tracking-wider text-emerald-100">1. Chọn chế độ làm bài:</p>
+            <div class="grid grid-cols-2 gap-2 bg-black/20 p-1 rounded-xl">
+              <button onclick="setSelectedMode('practice')" id="mode-btn-practice" class="py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold flex items-center justify-center gap-2 bg-white text-emerald-800 shadow transition">
+                <i class="fa-solid fa-bolt text-amber-500"></i> Luyện tập
+              </button>
+              <button onclick="setSelectedMode('exam')" id="mode-btn-exam" class="py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold flex items-center justify-center gap-2 text-white/90 hover:text-white transition">
+                <i class="fa-solid fa-stopwatch"></i> Thi thử
+              </button>
+            </div>
+            <p id="mode-desc" class="text-xs text-emerald-50 leading-snug">
+              <i class="fa-solid fa-circle-info mr-1"></i> Chọn đáp án xong hiện ngay Đúng/Sai và lời giải chi tiết.
+            </p>
+          </div>
+        </div>
+
+        <!-- Họa tiết trang trí nền -->
+        <div class="absolute -right-12 -bottom-16 w-64 h-64 rounded-full bg-white/10 blur-2xl pointer-events-none"></div>
+        <div class="absolute right-1/3 -top-20 w-48 h-48 rounded-full bg-teal-300/10 blur-xl pointer-events-none"></div>
+      </div>
+
+      <!-- Thống kê tiến độ cá nhân -->
+      <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+        <div class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-center gap-3.5">
+          <div class="w-11 h-11 rounded-2xl bg-orange-50 dark:bg-orange-950/60 text-orange-500 flex items-center justify-center text-xl shrink-0">
+            <i class="fa-solid fa-fire"></i>
+          </div>
+          <div>
+            <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Chuỗi đúng / Kỷ lục</p>
+            <p class="text-lg sm:text-xl font-extrabold text-orange-600 dark:text-orange-400"><span id="stat-streak">0</span> <span class="text-xs font-semibold text-slate-400">/ <span id="stat-best-streak">0</span></span></p>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-center gap-3.5">
+          <div class="w-11 h-11 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xl shrink-0">
+            <i class="fa-solid fa-check-double"></i>
+          </div>
+          <div>
+            <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Đã làm đúng</p>
+            <p class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white"><span id="stat-mastered">0</span><span class="text-sm font-normal text-slate-400">/103</span></p>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-center gap-3.5">
+          <div class="w-11 h-11 rounded-2xl bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 flex items-center justify-center text-xl shrink-0">
+            <i class="fa-solid fa-chart-line"></i>
+          </div>
+          <div>
+            <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Độ chính xác</p>
+            <p class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white" id="stat-accuracy">0%</p>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-center gap-3.5">
+          <div class="w-11 h-11 rounded-2xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center text-xl shrink-0">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+          </div>
+          <div>
+            <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Câu cần ôn lại</p>
+            <p class="text-lg sm:text-xl font-extrabold text-rose-600 dark:text-rose-400" id="stat-mistakes">0</p>
+          </div>
+        </div>
+
+        <div class="col-span-2 lg:col-span-1 bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-center gap-3.5">
+          <div class="w-11 h-11 rounded-2xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center text-xl shrink-0">
+            <i class="fa-solid fa-award"></i>
+          </div>
+          <div>
+            <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Lượt hoàn thành</p>
+            <p class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white" id="stat-attempts">0</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- DANH SÁCH CÁC BÀI HỌC -->
+      <div class="space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
+            <span class="w-2 h-6 rounded-full bg-emerald-500 inline-block"></span>
+            2. Chọn chuyên đề bài học
+          </h2>
+          <button onclick="resetAllProgress()" class="text-xs font-medium text-slate-400 hover:text-rose-500 transition self-start sm:self-auto">
+            <i class="fa-solid fa-rotate-left mr-1"></i> Đặt lại dữ liệu học tập
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <!-- Thẻ Bài 12 -->
+          <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm hover:shadow-lg hover:border-emerald-400/70 dark:hover:border-emerald-600/70 transition-all flex flex-col justify-between group">
+            <div class="space-y-4">
+              <div class="flex items-start justify-between gap-3">
+                <span class="px-3 py-1 rounded-xl text-xs font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
+                  BÀI 12
+                </span>
+                <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-lg">
+                  <i class="fa-regular fa-circle-question mr-1"></i>20 câu
+                </span>
+              </div>
+              <div>
+                <h3 class="text-lg font-bold text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+                  Nông nghiệp (Trồng trọt & Chăn nuôi)
+                </h3>
+                <p class="text-sm text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">
+                  Xu hướng phát triển nông nghiệp nhiệt đới, phân bố vật nuôi, cây công nghiệp và 5 câu xử lí bảng số liệu, chọn biểu đồ.
+                </p>
+              </div>
+              <!-- Thanh tiến độ bài -->
+              <div class="space-y-1.5 pt-1">
+                <div class="flex justify-between text-xs font-medium">
+                  <span class="text-slate-500 dark:text-slate-400">Tiến độ nắm vững</span>
+                  <span id="prog-text-12" class="font-bold text-emerald-600 dark:text-emerald-400">0/20</span>
+                </div>
+                <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                  <div id="prog-bar-12" class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-5 mt-5 border-t border-slate-100 dark:border-slate-800 flex gap-2">
+              <button onclick="startQuiz({ type: 'lesson', lesson: 12 })" class="flex-1 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm shadow-emerald-600/20 transition flex items-center justify-center gap-2">
+                <span>Bắt đầu làm bài</span>
+                <i class="fa-solid fa-arrow-right"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Thẻ Bài 13 -->
+          <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm hover:shadow-lg hover:border-teal-400/70 dark:hover:border-teal-600/70 transition-all flex flex-col justify-between group">
+            <div class="space-y-4">
+              <div class="flex items-start justify-between gap-3">
+                <span class="px-3 py-1 rounded-xl text-xs font-bold bg-teal-100 text-teal-700 dark:bg-teal-950 dark:text-teal-300">
+                  BÀI 13
+                </span>
+                <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-lg">
+                  <i class="fa-regular fa-circle-question mr-1"></i>34 câu
+                </span>
+              </div>
+              <div>
+                <h3 class="text-lg font-bold text-slate-900 dark:text-white group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors">
+                  Lâm nghiệp và Thủy sản
+                </h3>
+                <p class="text-sm text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">
+                  Bảo vệ rừng, Luật Lâm nghiệp, khai thác xa bờ, nuôi trồng thủy sản, ngư trường trọng điểm cùng 5 câu biểu đồ & bảng số liệu.
+                </p>
+              </div>
+              <div class="space-y-1.5 pt-1">
+                <div class="flex justify-between text-xs font-medium">
+                  <span class="text-slate-500 dark:text-slate-400">Tiến độ nắm vững</span>
+                  <span id="prog-text-13" class="font-bold text-teal-600 dark:text-teal-400">0/34</span>
+                </div>
+                <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                  <div id="prog-bar-13" class="h-full bg-teal-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-5 mt-5 border-t border-slate-100 dark:border-slate-800 flex gap-2">
+              <button onclick="startQuiz({ type: 'lesson', lesson: 13 })" class="flex-1 py-3 px-4 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm shadow-sm shadow-teal-600/20 transition flex items-center justify-center gap-2">
+                <span>Bắt đầu làm bài</span>
+                <i class="fa-solid fa-arrow-right"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Thẻ Bài 14 -->
+          <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm hover:shadow-lg hover:border-cyan-400/70 dark:hover:border-cyan-600/70 transition-all flex flex-col justify-between group">
+            <div class="space-y-4">
+              <div class="flex items-start justify-between gap-3">
+                <span class="px-3 py-1 rounded-xl text-xs font-bold bg-cyan-100 text-cyan-700 dark:bg-cyan-950 dark:text-cyan-300">
+                  BÀI 14
+                </span>
+                <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-lg">
+                  <i class="fa-regular fa-circle-question mr-1"></i>49 câu
+                </span>
+              </div>
+              <div>
+                <h3 class="text-lg font-bold text-slate-900 dark:text-white group-hover:text-cyan-600 dark:group-hover:text-cyan-400 transition-colors">
+                  Tổ chức lãnh thổ nông nghiệp
+                </h3>
+                <p class="text-sm text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">
+                  Kinh tế trang trại, vùng chuyên canh, khu nông nghiệp công nghệ cao. Có thể làm trọn bộ hoặc lọc riêng từng mức độ.
+                </p>
+              </div>
+              <!-- Nút chọn nhanh theo mức độ Bài 14 -->
+              <div class="flex flex-wrap gap-1.5">
+                <button onclick="startQuiz({ type: 'lesson14_level', level: 'Nhận biết' })" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-cyan-100 text-slate-700 hover:text-cyan-800 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-cyan-900/50 transition">
+                  Nhận biết (17)
+                </button>
+                <button onclick="startQuiz({ type: 'lesson14_level', level: 'Thông hiểu' })" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-cyan-100 text-slate-700 hover:text-cyan-800 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-cyan-900/50 transition">
+                  Thông hiểu (16)
+                </button>
+                <button onclick="startQuiz({ type: 'lesson14_level', level: 'Vận dụng' })" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-cyan-100 text-slate-700 hover:text-cyan-800 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-cyan-900/50 transition">
+                  Vận dụng (16)
+                </button>
+              </div>
+              <div class="space-y-1.5">
+                <div class="flex justify-between text-xs font-medium">
+                  <span class="text-slate-500 dark:text-slate-400">Tiến độ nắm vững</span>
+                  <span id="prog-text-14" class="font-bold text-cyan-600 dark:text-cyan-400">0/49</span>
+                </div>
+                <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                  <div id="prog-bar-14" class="h-full bg-cyan-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-5 mt-5 border-t border-slate-100 dark:border-slate-800 flex gap-2">
+              <button onclick="startQuiz({ type: 'lesson', lesson: 14 })" class="flex-1 py-3 px-4 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white font-bold text-sm shadow-sm shadow-cyan-600/20 transition flex items-center justify-center gap-2">
+                <span>Làm trọn bộ (49 câu)</span>
+                <i class="fa-solid fa-arrow-right"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHẾ ĐỘ LUYỆN TẬP TỔNG HỢP & SỔ TAY CÂU SAI -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- Đề ngẫu nhiên 20 câu -->
+        <button onclick="startQuiz({ type: 'random20' })" class="text-left bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-indigo-400 dark:hover:border-indigo-500 shadow-sm hover:shadow-md transition flex items-center gap-4 group">
+          <div class="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-xl shrink-0 group-hover:scale-110 transition-transform">
+            <i class="fa-solid fa-shuffle"></i>
+          </div>
+          <div>
+            <h4 class="font-bold text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition">Đề tổng hợp 20 câu ngẫu nhiên</h4>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Trộn ngẫu nhiên từ cả 3 bài để kiểm tra phản xạ nhanh.</p>
+          </div>
+        </button>
+
+        <!-- Tổng ôn 103 câu -->
+        <button onclick="startQuiz({ type: 'all' })" class="text-left bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-amber-400 dark:hover:border-amber-500 shadow-sm hover:shadow-md transition flex items-center gap-4 group">
+          <div class="w-12 h-12 rounded-2xl bg-amber-50 dark:bg-amber-950/70 text-amber-600 dark:text-amber-400 flex items-center justify-center text-xl shrink-0 group-hover:scale-110 transition-transform">
+            <i class="fa-solid fa-layer-group"></i>
+          </div>
+          <div>
+            <h4 class="font-bold text-slate-900 dark:text-white group-hover:text-amber-600 dark:group-hover:text-amber-400 transition">Chinh phục toàn bộ (103 câu)</h4>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Làm xuyên suốt từ Bài 12 đến hết Bài 14 không bỏ sót câu nào.</p>
+          </div>
+        </button>
+
+        <!-- Sổ tay câu sai -->
+        <button onclick="startMistakeQuiz()" class="text-left bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-rose-400 dark:hover:border-rose-500 shadow-sm hover:shadow-md transition flex items-center gap-4 group">
+          <div class="w-12 h-12 rounded-2xl bg-rose-50 dark:bg-rose-950/70 text-rose-600 dark:text-rose-400 flex items-center justify-center text-xl shrink-0 group-hover:scale-110 transition-transform">
+            <i class="fa-solid fa-book-medical"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h4 class="font-bold text-slate-900 dark:text-white group-hover:text-rose-600 dark:group-hover:text-rose-400 transition">Sổ tay câu sai</h4>
+              <span id="card-mistake-badge" class="px-2 py-0.5 text-xs font-bold rounded-full bg-rose-100 text-rose-700 dark:bg-rose-900/60 dark:text-rose-300">0 câu</span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Tự động lưu các câu bạn làm sai để ôn lại cho đến khi thuộc.</p>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 2. MÀN HÌNH LÀM BÀI TRẮC NGHIỆM ==================== -->
+    <section id="view-quiz" class="hidden space-y-5">
+      <!-- Thanh thông tin bài thi trên cùng -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <button onclick="confirmExitQuiz()" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition" title="Quay về trang chủ">
+            <i class="fa-solid fa-arrow-left"></i>
+          </button>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 id="quiz-title" class="font-bold text-base sm:text-lg text-slate-900 dark:text-white">Bài 12: Nông nghiệp</h2>
+              <span id="quiz-mode-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">Luyện tập</span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              Đã trả lời: <strong id="quiz-answered-count" class="text-slate-800 dark:text-slate-200">0</strong>/<span id="quiz-total-count">20</span> câu
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3 ml-auto">
+          <!-- Huy hiệu chuỗi đúng ngay trong phòng làm bài -->
+          <div id="quiz-streak-pill" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-orange-50 dark:bg-orange-950/60 border border-orange-200 dark:border-orange-800/70 text-orange-600 dark:text-orange-300 font-bold text-xs sm:text-sm">
+            <i class="fa-solid fa-fire text-orange-500"></i>
+            <span>Chuỗi đúng: <strong id="quiz-streak-count">0</strong></span>
+          </div>
+
+          <!-- Đồng hồ đếm ngược (chỉ hiện ở chế độ Thi thử) -->
+          <div id="exam-timer-box" class="hidden items-center gap-2 px-3.5 py-2 rounded-xl bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-300 font-mono font-bold text-sm">
+            <i class="fa-regular fa-clock"></i>
+            <span id="exam-timer-text">20:00</span>
+          </div>
+
+          <!-- Nút mở bảng câu hỏi trên mobile -->
+          <button onclick="toggleMobilePalette()" class="lg:hidden px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-semibold flex items-center gap-2 hover:bg-slate-50 dark:hover:bg-slate-800">
+            <i class="fa-solid fa-grip"></i>
+            <span>Danh sách câu</span>
+          </button>
+
+          <!-- Nút Nộp bài -->
+          <button onclick="openSubmitConfirm()" id="btn-submit-quiz" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm shadow-emerald-600/20 transition flex items-center gap-2">
+            <i class="fa-solid fa-paper-plane"></i>
+            <span>Nộp bài</span>
+          </button>
+        </div>
+
+        <!-- Thanh tiến trình -->
+        <div class="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+          <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-500 transition-all duration-300" style="width: 5%"></div>
+        </div>
+      </div>
+
+      <!-- Bố cục 2 cột: Cột trái hiển thị câu hỏi, Cột phải là Question Palette -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- CỘT TRÁI: THẺ CÂU HỎI -->
+        <div class="lg:col-span-8 space-y-4">
+          <div id="question-card" class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 sm:p-8 shadow-sm space-y-6 animate-card">
+            <!-- Header câu hỏi: Số câu + Tag bài/mức độ + Nút cắm cờ -->
+            <div class="flex items-center justify-between gap-3 flex-wrap">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span id="q-number-badge" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 text-white font-extrabold text-sm">
+                  Câu 1
+                </span>
+                <span id="q-lesson-tag" class="px-3 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-semibold">
+                  Bài 12
+                </span>
+                <span id="q-level-tag" class="hidden px-3 py-1 rounded-xl bg-cyan-50 dark:bg-cyan-950/70 text-cyan-700 dark:text-cyan-300 text-xs font-semibold">
+                  Nhận biết
+                </span>
+              </div>
+
+              <button onclick="toggleFlagCurrent()" id="btn-flag-question" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-amber-50 hover:text-amber-600 hover:border-amber-300 dark:hover:bg-amber-950/40 transition flex items-center gap-1.5">
+                <i class="fa-regular fa-flag"></i>
+                <span>Đánh dấu xem lại</span>
+              </button>
+            </div>
+
+            <!-- Dữ liệu đính kèm (Bảng số liệu hoặc Biểu đồ nếu có) -->
+            <div id="q-media-container" class="hidden"></div>
+
+            <!-- Nội dung câu hỏi -->
+            <div id="q-text" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-relaxed">
+              Đang tải câu hỏi...
+            </div>
+
+            <!-- 4 Phương án lựa chọn -->
+            <div id="q-options" class="space-y-3 no-select">
+              <!-- Render bằng JS -->
+            </div>
+
+            <!-- Khung giải thích chi tiết (hiện ở chế độ Luyện tập sau khi chọn hoặc khi xem lại) -->
+            <div id="q-explanation-box" class="hidden rounded-2xl p-4 sm:p-5 border transition-all">
+              <!-- Render bằng JS -->
+            </div>
+          </div>
+
+          <!-- Thanh điều hướng Trước / Sau -->
+          <div class="flex items-center justify-between gap-3">
+            <button onclick="prevQuestion()" id="btn-prev-q" class="px-5 py-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 font-bold text-sm hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40 disabled:pointer-events-none transition flex items-center gap-2 shadow-sm">
+              <i class="fa-solid fa-chevron-left"></i>
+              <span>Câu trước</span>
+            </button>
+
+            <span class="text-xs text-slate-400 hidden sm:inline">
+              Mẹo: Nhấn phím <kbd class="px-1.5 py-0.5 bg-slate-200 dark:bg-slate-800 rounded text-slate-700 dark:text-slate-300 font-mono">A B C D</kbd> để chọn, <kbd class="px-1.5 py-0.5 bg-slate-200 dark:bg-slate-800 rounded text-slate-700 dark:text-slate-300 font-mono">← →</kbd> để chuyển câu
+            </span>
+
+            <button onclick="nextQuestion()" id="btn-next-q" class="px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition flex items-center gap-2 shadow-sm shadow-emerald-600/20">
+              <span id="btn-next-text">Câu tiếp theo</span>
+              <i class="fa-solid fa-chevron-right"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- CỘT PHẢI: BẢNG ĐIỀU HƯỚNG CÂU HỎI (QUESTION PALETTE) -->
+        <aside id="palette-sidebar" class="hidden lg:block lg:col-span-4 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm sticky top-24 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2">
+              <i class="fa-solid fa-table-cells text-emerald-500"></i>
+              <span>Bảng điều hướng câu hỏi</span>
+            </h3>
+            <button onclick="toggleMobilePalette()" class="lg:hidden text-slate-400 hover:text-slate-600">
+              <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+          </div>
+
+          <!-- Chú thích màu sắc -->
+          <div id="palette-legend" class="grid grid-cols-2 gap-2 text-xs text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/60 p-3 rounded-2xl">
+            <!-- Render theo chế độ -->
+          </div>
+
+          <!-- Lưới các ô số câu -->
+          <div id="palette-grid" class="grid grid-cols-5 sm:grid-cols-6 lg:grid-cols-5 gap-2 max-h-[360px] overflow-y-auto pr-1">
+            <!-- Render bằng JS -->
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== 3. MÀN HÌNH KẾT QUẢ & XEM LẠI BÀI LÀM ==================== -->
+    <section id="view-result" class="hidden space-y-8 animate-card">
+      <!-- Thẻ tổng kết điểm số -->
+      <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <!-- Vòng tròn điểm số -->
+          <div class="lg:col-span-4 flex flex-col items-center justify-center text-center p-6 rounded-3xl bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-emerald-950/50 dark:to-teal-950/50 border border-emerald-100 dark:border-emerald-900/60">
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300 mb-2">Điểm số của bạn</span>
+            <div class="text-5xl sm:text-6xl font-black text-emerald-600 dark:text-emerald-400 tracking-tight" id="res-score">
+              8.5
+            </div>
+            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1">Thang điểm 10</span>
+            <p id="res-rank-badge" class="mt-3 px-4 py-1.5 rounded-full text-xs font-bold bg-emerald-600 text-white shadow-sm">
+              Rất xuất sắc!
+            </p>
+          </div>
+          <div class="lg:col-span-8 space-y-4">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div class="p-4 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200/60 dark:border-emerald-900/50">
+                <p class="text-xs font-semibold text-emerald-700 dark:text-emerald-300">Số câu đúng</p>
+                <p id="res-correct" class="text-2xl font-black text-emerald-600 dark:text-emerald-400 mt-1">0</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-rose-50/70 dark:bg-rose-950/40 border border-rose-200/60 dark:border-rose-900/50">
+                <p class="text-xs font-semibold text-rose-700 dark:text-rose-300">Câu sai / bỏ trống</p>
+                <p id="res-wrong" class="text-2xl font-black text-rose-600 dark:text-rose-400 mt-1">0</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-orange-50/70 dark:bg-orange-950/40 border border-orange-200/60 dark:border-orange-900/50">
+                <p class="text-xs font-semibold text-orange-700 dark:text-orange-300">Chuỗi đúng tốt nhất</p>
+                <p class="text-2xl font-black text-orange-600 dark:text-orange-400 mt-1"><i class="fa-solid fa-fire text-lg mr-1"></i><span id="res-session-streak">0</span></p>
+              </div>
+              <div class="p-4 rounded-2xl bg-sky-50/70 dark:bg-sky-950/40 border border-sky-200/60 dark:border-sky-900/50">
+                <p class="text-xs font-semibold text-sky-700 dark:text-sky-300">Tỉ lệ chính xác</p>
+                <p id="res-percent" class="text-2xl font-black text-sky-600 dark:text-sky-400 mt-1">0%</p>
+              </div>
+            </div>
+
+            <!-- Danh sách tóm tắt nhanh các câu sai/bỏ trống của lượt làm này -->
+            <div id="res-wrong-summary-box" class="hidden p-4 rounded-2xl bg-rose-50/60 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/60 space-y-2">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <p class="text-xs sm:text-sm font-bold text-rose-700 dark:text-rose-300">
+                  <i class="fa-solid fa-circle-exclamation mr-1.5"></i>Các câu bạn làm sai hoặc bỏ trống ở lượt này:
+                </p>
+                <span id="res-wrong-list-tags" class="text-xs font-bold text-rose-600 dark:text-rose-400"></span>
+              </div>
+            </div>
+
+            <!-- Các nút thao tác sau khi nộp -->
+            <div class="flex flex-wrap gap-3 pt-1">
+              <button onclick="retryWrongFromCurrent()" id="btn-retry-wrong" class="px-5 py-3.5 rounded-xl bg-gradient-to-r from-rose-600 to-orange-600 hover:from-rose-700 hover:to-orange-700 text-white font-extrabold text-sm shadow-md shadow-rose-600/25 transition flex items-center gap-2 ring-2 ring-rose-400/40">
+                <i class="fa-solid fa-rotate-right"></i>
+                <span>Làm lại các câu sai (<span id="btn-retry-wrong-count">0</span> câu)</span>
+              </button>
+
+              <button onclick="retrySameQuiz()" class="px-5 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm shadow-emerald-600/20 transition flex items-center gap-2">
+                <i class="fa-solid fa-play"></i>
+                <span>Làm lại toàn bộ đề này</span>
+              </button>
+
+              <button onclick="goHome()" class="px-5 py-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-sm transition flex items-center gap-2">
+                <i class="fa-solid fa-house"></i>
+                <span>Về trang chủ</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Khu vực xem lại chi tiết từng câu -->
+      <div class="space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <h3 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+            <i class="fa-solid fa-magnifying-glass-chart text-emerald-500"></i>
+            <span>Xem lại chi tiết đáp án & lời giải</span>
+          </h3>
+
+          <!-- Bộ lọc xem lại -->
+          <div class="inline-flex p-1 rounded-xl bg-slate-200/70 dark:bg-slate-800 self-start">
+            <button onclick="filterReview('all')" id="rev-filter-all" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm transition">
+              Tất cả
+            </button>
+            <button onclick="filterReview('correct')" id="rev-filter-correct" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 transition">
+              Câu đúng
+            </button>
+            <button onclick="filterReview('wrong')" id="rev-filter-wrong" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 transition">
+              Câu sai
+            </button>
+          </div>
+        </div>
+
+        <div id="review-list" class="space-y-4">
+          <!-- Render danh sách xem lại bằng JS -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-slate-200 dark:border-slate-800 py-5 text-center text-xs text-slate-500 dark:text-slate-400">
+    Hệ thống ôn luyện trắc nghiệm Địa Lí 12 • Dữ liệu chuẩn theo Bài 12, Bài 13, Bài 14 (103 câu hỏi có giải thích chi tiết)
+  </footer>
+
+  <!-- ==================== CÁC HỘP THOẠI TÙY CHỈNH (MODALS - KHÔNG DÙNG ALERT/CONFIRM) ==================== -->
+  <div id="custom-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 max-w-md w-full p-6 shadow-2xl space-y-4 animate-card">
+      <div class="flex items-center gap-3">
+        <div id="modal-icon-box" class="w-11 h-11 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-lg shrink-0">
+          <i id="modal-icon" class="fa-solid fa-circle-question"></i>
+        </div>
+        <h3 id="modal-title" class="text-lg font-bold text-slate-900 dark:text-white">Xác nhận</h3>
+      </div>
+      <p id="modal-message" class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+        Nội dung thông báo
+      </p>
+      <div id="modal-actions" class="flex justify-end gap-2.5 pt-2">
+        <!-- Nút bấm render động -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Phím tắt -->
+  <div id="shortcut-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) toggleShortcutModal(false)">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 max-w-md w-full p-6 shadow-2xl space-y-4 animate-card">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+          <i class="fa-regular fa-keyboard text-emerald-500"></i>
+          <span>Phím tắt làm bài nhanh</span>
+        </h3>
+        <button onclick="toggleShortcutModal(false)" class="text-slate-400 hover:text-slate-600">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <div class="space-y-2.5 text-sm">
+        <div class="flex items-center justify-between py-2 border-b border-slate-100 dark:border-slate-800">
+          <span class="text-slate-600 dark:text-slate-300">Chọn đáp án A, B, C, D</span>
+          <div class="flex gap-1">
+            <kbd class="px-2 py-1 bg-slate-100 dark:bg-slate-800 rounded font-mono text-xs font-bold">A/1</kbd>
+            <kbd class="px-2 py-1 bg-slate-100 dark:bg-slate-800 rounded font-mono text-xs font-bold">B/2</kbd>
+            <kbd class="px-2 py-1 bg-slate-100 dark:bg-slate-800 rounded font-mono text-xs font-bold">C/3</kbd>
+            <kbd class="px-2 py-1 bg-slate-100 dark:bg-slate-800 rounded font-mono text-xs font-bold">D/4</kbd>
+          </div>
+        </div>
+        <div class="flex items-center justify-between py-2 border-b border-slate-100 dark:border-slate-800">
+          <span class="text-slate-600 dark:text-slate-300">Chuyển sang câu tiếp theo</span>
+          <kbd class="px-2.5 py-1 bg-slate-100 dark:bg-slate-800 rounded font-mono text-xs font-bold">→ hoặc Enter</kbd>
+        </div>
+        <div class="flex items-center justify-between py-2 border-b border-slate-100 dark:border-slate-800">
+          <span class="text-slate-600 dark:text-slate-300">Quay lại câu trước</span>
+          <kbd class="px-2.5 py-1 bg-slate-100 dark:bg-slate-800 rounded font-mono text-xs font-bold">←</kbd>
+        </div>
+        <div class="flex items-center justify-between py-2">
+          <span class="text-slate-600 dark:text-slate-300">Đánh dấu / Cắm cờ xem lại</span>
+          <kbd class="px-2.5 py-1 bg-slate-100 dark:bg-slate-800 rounded font-mono text-xs font-bold">F</kbd>
+        </div>
+      </div>
+      <button onclick="toggleShortcutModal(false)" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition">
+        Đã hiểu
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast thông báo nhỏ góc màn hình -->
+  <div id="toast-box" class="fixed bottom-5 right-5 z-50 pointer-events-none transition-all duration-300 opacity-0 translate-y-3">
+    <div class="bg-slate-900 dark:bg-slate-800 text-white px-4 py-3 rounded-2xl shadow-xl border border-slate-700 text-sm font-medium flex items-center gap-2.5">
+      <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400"></i>
+      <span id="toast-text">Thông báo</span>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT DỮ LIỆU & LOGIC ỨNG DỤNG ==================== -->
+  <script>
+    // =========================================================================
+    // 1. NGÂN HÀNG DỮ LIỆU 103 CÂU HỎI ĐỊA LÍ 12 (BÀI 12, BÀI 13, BÀI 14)
+    // =========================================================================
+    const TABLES_AND_CHARTS = {
+      b12_bo: {
+        type: 'table',
+        title: 'Số lượng bò và sản lượng thịt bò của nước ta, giai đoạn 2015 - 2024',
+        source: 'Nguồn: Cục Thống kê Việt Nam, năm 2025',
+        headers: ['Năm', '2015', '2017', '2019', '2020', '2024'],
+        rows: [
+          ['Số lượng bò (nghìn con)', '5749,9', '6285,3', '6278', '6325,5', '6212,2'],
+          ['Sản lượng thịt bò (nghìn tấn)', '346,2', '394,1', '430,7', '441,5', '490,9']
+        ]
+      },
+      b12_trau: {
+        type: 'table',
+        title: 'Số lượng trâu và sản lượng thịt trâu của nước ta, giai đoạn 2015 - 2024',
+        source: 'Nguồn: Cục Thống kê Việt Nam, năm 2025',
+        headers: ['Năm', '2015', '2017', '2019', '2020', '2024'],
+        rows: [
+          ['Số lượng trâu (nghìn con)', '2626,1', '2605,1', '2388,8', '2332,8', '2032,4'],
+          ['Sản lượng thịt trâu (nghìn tấn)', '101,8', '103,3', '125,3', '120,3', '125,3']
+        ]
+      },
+      b12_lua_ngo: {
+        type: 'table',
+        title: 'Diện tích gieo trồng lúa và ngô của nước ta, giai đoạn 2018 - 2024',
+        unit: 'Đơn vị: Nghìn ha',
+        source: 'Nguồn: Cục Thống kê Việt Nam, năm 2025',
+        headers: ['Năm', '2018', '2019', '2020', '2024'],
+        rows: [
+          ['Lúa', '7570,9', '7469,9', '7278,9', '7127,1'],
+          ['Ngô', '1032,9', '986,7', '942,5', '871,5']
+        ]
+      },
+      b12_lua_muavu: {
+        type: 'table',
+        title: 'Diện tích lúa cả năm phân theo mùa vụ của nước ta, giai đoạn 2018 - 2024',
+        unit: 'Đơn vị: Nghìn ha',
+        source: 'Nguồn: Cục Thống kê Việt Nam, năm 2025',
+        headers: ['Năm', '2018', '2020', '2024'],
+        rows: [
+          ['Tổng số', '7570,9', '7278,9', '7127,1'],
+          ['• Lúa đông xuân', '3102,8', '3024,0', '2954,1'],
+          ['• Lúa hè thu', '2784,8', '2669,1', '2627,1'],
+          ['• Lúa mùa', '1683,3', '1585,8', '1545,9']
+        ]
+      },
+      b13_chart_rung: {
+        type: 'stacked_bar',
+        title: 'Diện tích rừng trồng mới tập trung phân theo loại rừng của nước ta, giai đoạn 2018 - 2024',
+        unit: 'Đơn vị: Nghìn ha',
+        source: 'Nguồn: Cục Thống kê Việt Nam, năm 2024',
+        data: [
+          { year: '2018', prod: 268.0, other: 14.4, total: 282.4 },
+          { year: '2020', prod: 260.3, other: 9.6, total: 269.9 },
+          { year: '2022', prod: 294.5, other: 12.0, total: 306.5 },
+          { year: '2024', prod: 296.2, other: 7.8, total: 304.0 }
+        ]
+      },
+      b13_chart_thuysan: {
+        type: 'area_100',
+        title: 'Cơ cấu sản lượng thủy sản của nước ta, giai đoạn 2018 - 2024',
+        unit: 'Đơn vị: %',
+        source: 'Nguồn: Cục Thống kê Việt Nam, năm 2024',
+        data: [
+          { year: '2018', exploit: 46.4, aqua: 53.6 },
+          { year: '2020', exploit: 45.1, aqua: 54.9 },
+          { year: '2022', exploit: 42.5, aqua: 57.5 },
+          { year: '2024', exploit: 39.9, aqua: 60.1 }
+        ]
+      },
+      b13_table_rung: {
+        type: 'table',
+        title: 'Diện tích rừng nước ta, giai đoạn 1943 - 2024',
+        unit: 'Đơn vị: triệu ha',
+        source: 'Nguồn: Cục Thống kê Việt Nam, năm 2025',
+        headers: ['Năm', '1943', '2010', '2024'],
+        rows: [
+          ['Tổng', '14,3', '13,4', '14,87'],
+          ['Rừng tự nhiên', '14,3', '10,3', '10,13'],
+          ['Rừng trồng', '0', '3,1', '4,74']
+        ]
+      },
+      b13_table_ts_quymo: {
+        type: 'table',
+        title: 'Sản lượng thủy sản khai thác và nuôi trồng của nước ta, giai đoạn 2015 - 2024',
+        unit: 'Đơn vị: nghìn tấn',
+        source: 'Nguồn: Cục Thống kê Việt Nam, năm 2025',
+        headers: ['Năm', '2015', '2017', '2019', '2020', '2024'],
+        rows: [
+          ['Khai thác', '3176,5', '3463,9', '3829,3', '3896,5', '3838,7'],
+          ['Nuôi trồng', '3550,7', '3938,7', '4592', '4739,2', '5817,6']
+        ]
+      },
+      b13_table_ts_nuoitrong: {
+        type: 'table',
+        title: 'Sản lượng thủy sản nuôi trồng của nước ta, giai đoạn 2015 - 2024',
+        unit: 'Đơn vị: Nghìn tấn',
+        source: 'Nguồn: Cục Thống kê Việt Nam, năm 2025',
+        headers: ['Năm', 'Cá nuôi', 'Tôm nuôi', 'Thủy sản khác'],
+        rows: [
+          ['2015', '2552,2', '635,6', '362,9'],
+          ['2017', '2755,8', '749,1', '433,8'],
+          ['2020', '3263,8', '944,7', '530,7'],
+          ['2024', '3845,3', '1301,8', '670,5']
+        ]
+      },
+      b14_chart_trangtrai: {
+        type: 'grouped_bar_farm',
+        title: 'Số lượng trang trại năm 2024 của Đồng bằng sông Hồng và Đồng bằng sông Cửu Long',
+        unit: 'Đơn vị: Trang trại',
+        source: 'Nguồn: Cục Thống kê Việt Nam, năm 2024',
+        regions: [
+          { name: 'Đồng bằng sông Hồng', crop: 232, livestock: 5471, aqua: 675 },
+          { name: 'Đồng bằng sông Cửu Long', crop: 2597, livestock: 722, aqua: 1866 }
+        ]
+      }
+    };
+
+    const QUESTIONS = [
+      // ==================== BÀI 12: NÔNG NGHIỆP (20 CÂU) ====================
+      {
+        id: '12-1', lesson: 12, num: 1,
+        question: 'Đàn trâu ở nước ta hiện nay được nuôi nhiều nhất tại khu vực',
+        options: ['các đồng bằng duyên hải.', 'trung du miền núi phía Bắc.', 'vùng ven các thành phố lớn.', 'vùng đồng bằng phía Nam.'],
+        answer: 1,
+        explanation: 'Trung du và miền núi phía Bắc có nhiều đồng cỏ, khí hậu mát mẻ và trâu ưa ẩm, chịu rét tốt hơn bò nên chiếm tỉ trọng đàn trâu lớn nhất cả nước (tiếp theo là Bắc Trung Bộ).'
+      },
+      {
+        id: '12-2', lesson: 12, num: 2,
+        question: 'Xu hướng mới của phát triển nông nghiệp Việt Nam hiện nay là hướng tới',
+        options: ['nông nghiệp thông minh.', 'tập trung sản lượng lớn.', 'khai thác tài nguyên sẵn có.', 'chuyển đổi mục đích rừng.'],
+        answer: 0,
+        explanation: 'Nông nghiệp nước ta đang chuyển mạnh sang nông nghiệp xanh, hữu cơ, tuần hoàn và nông nghiệp thông minh ứng dụng công nghệ số để nâng cao giá trị gia tăng và phát triển bền vững.'
+      },
+      {
+        id: '12-3', lesson: 12, num: 3,
+        question: 'Các cơ sở chăn nuôi bò sữa ở nước ta hiện nay thường được phát triển mạnh tại',
+        options: ['các vùng núi cao lạnh.', 'các đảo ven bờ biển.', 'các vùng cao nguyên.', 'vùng đất cát ven biển.'],
+        answer: 2,
+        explanation: 'Các vùng cao nguyên (Mộc Châu, Lâm Đồng, Nghệ An...) có khí hậu mát mẻ và nguồn thức ăn đồng cỏ thuận lợi, kết hợp với vùng ven các thành phố lớn gần thị trường tiêu thụ.'
+      },
+      {
+        id: '12-4', lesson: 12, num: 4,
+        question: 'Phát biểu nào sau đây không đúng với ngành chăn nuôi của nước ta hiện nay?',
+        options: ['Tỉ trọng trong giá trị sản xuất nông nghiệp tăng.', 'Xu hướng nổi bật là chăn nuôi theo hướng hàng hoá.', 'Sản phẩm không qua giết thịt chiếm tỉ trọng tăng.', 'Hiệu quả chăn nuôi đã ở mức độ cao và ổn định.'],
+        answer: 3,
+        explanation: 'Hiệu quả chăn nuôi nước ta đang từng bước được nâng lên nhưng nhìn chung vẫn chưa thật ổn định do dịch bệnh, biến động giá thức ăn chăn nuôi và thị trường tiêu thụ.'
+      },
+      {
+        id: '12-5', lesson: 12, num: 5,
+        question: 'Đàn dê được nuôi nhiều nhất ở vùng nào trong các vùng sau đây?',
+        options: ['Trung du và miền núi phía Bắc.', 'Đồng bằng sông Hồng.', 'Đồng bằng sông Cửu Long.', 'Nam Trung Bộ.'],
+        answer: 0,
+        explanation: 'Trung du và miền núi phía Bắc có địa hình đồi núi, nhiều bãi chăn thả tự nhiên thích hợp với tập tính ăn tạp của dê nên có đàn dê lớn nhất cả nước (sau đó là Bắc Trung Bộ và Nam Trung Bộ).'
+      },
+      {
+        id: '12-6', lesson: 12, num: 6,
+        question: 'Đàn cừu được nuôi nhiều nhất ở vùng nào trong các vùng sau đây?',
+        options: ['Trung du và miền núi phía Bắc.', 'Đồng bằng sông Hồng.', 'Đồng bằng sông Cửu Long.', 'Nam Trung Bộ.'],
+        answer: 3,
+        explanation: 'Nam Trung Bộ (đặc biệt là Ninh Thuận, Khánh Hòa) có khí hậu khô nóng, nhiều đồng cỏ khô hạn rất phù hợp với sinh thái của đàn cừu.'
+      },
+      {
+        id: '12-7', lesson: 12, num: 7,
+        question: 'Nhân tố có tính chất quyết định đến sự phát triển nền nông nghiệp nhiệt đới của nước ta là',
+        options: ['địa hình đa dạng.', 'đất feralit.', 'khí hậu nhiệt đới.', 'nguồn nước.'],
+        answer: 2,
+        explanation: 'Khí hậu nhiệt đới ẩm gió mùa (nền nhiệt cao, lượng mưa lớn, độ ẩm cao) quy định cơ cấu cây trồng, vật nuôi và mùa vụ của nền nông nghiệp nhiệt đới.'
+      },
+      {
+        id: '12-8', lesson: 12, num: 8,
+        question: 'Sản phẩm nông nghiệp của nước ta chủ yếu có nguồn gốc',
+        options: ['nhiệt đới.', 'ôn đới.', 'cận nhiệt.', 'hàn đới.'],
+        answer: 0,
+        explanation: 'Do nằm hoàn toàn trong vùng nội chí tuyến với khí hậu nhiệt đới ẩm gió mùa nên nông sản nước ta chủ yếu có nguồn gốc nhiệt đới.'
+      },
+      {
+        id: '12-9', lesson: 12, num: 9,
+        question: 'Chăn nuôi bò sữa ở nước ta hiện nay có xu hướng phát triển mạnh ở khu vực nào sau đây?',
+        options: ['Đồng bằng duyên hải.', 'Các đồng bằng ven sông.', 'Ven các thành phố lớn.', 'Khu vực núi cao hiểm trở.'],
+        answer: 2,
+        explanation: 'Chăn nuôi bò sữa gắn chặt với thị trường tiêu thụ sữa tươi lớn và công nghiệp chế biến tập trung ở ven các thành phố lớn (TP. Hồ Chí Minh, Hà Nội...).'
+      },
+      {
+        id: '12-10', lesson: 12, num: 10,
+        question: 'Vùng nào có số lượng đàn trâu lớn nhất nước ta?',
+        options: ['Trung du và miền núi phía Bắc.', 'Đồng bằng sông Hồng.', 'Bắc Trung Bộ.', 'Đông Nam Bộ.'],
+        answer: 0,
+        explanation: 'Trung du và miền núi phía Bắc đứng đầu cả nước về số lượng đàn trâu nhờ có nhiều đồng cỏ và khí hậu mát lạnh phù hợp với tập tính sinh thái của trâu.'
+      },
+      {
+        id: '12-11', lesson: 12, num: 11,
+        question: 'Xu hướng nổi bật của ngành chăn nuôi nước ta hiện nay là',
+        options: ['ứng dụng tiến bộ khoa học và kĩ thuật.', 'cơ cấu đàn vật nuôi ngày càng đa dạng.', 'tăng tỉ trọng sản phẩm không giết thịt.', 'phát triển mạnh dịch vụ về giống, thú y.'],
+        answer: 0,
+        explanation: 'Ngành chăn nuôi hiện nay đẩy mạnh ứng dụng tiến bộ khoa học - kĩ thuật (giống mới, thức ăn công nghiệp, chuồng trại tự động, kiểm soát dịch bệnh) để phát triển theo hướng hàng hóa tập trung.'
+      },
+      {
+        id: '12-12', lesson: 12, num: 12,
+        question: 'Khó khăn lớn nhất trong sản xuất cây công nghiệp ở nước ta là',
+        options: ['khí hậu nhiệt đới nóng ẩm gió mùa.', 'địa hình chủ yếu là đồi núi.', 'thị trường thế giới nhiều biến động.', 'thiếu hụt nguồn lao động.'],
+        answer: 2,
+        explanation: 'Cây công nghiệp nước ta chủ yếu phục vụ xuất khẩu nên chịu tác động mạnh từ biến động giá cả và các rào cản kĩ thuật của thị trường thế giới.'
+      },
+      {
+        id: '12-13', lesson: 12, num: 13,
+        question: 'Ở vùng trung du và miền núi nước ta có thế mạnh phát triển hoạt động nông nghiệp nào sau đây?',
+        options: ['Cây lâu năm và nuôi trồng thủy sản.', 'Cây hàng năm và nuôi trồng thủy sản.', 'Cây hàng năm và chăn nuôi gia súc lớn.', 'Cây lâu năm và chăn nuôi gia súc lớn.'],
+        answer: 3,
+        explanation: 'Vùng trung du và miền núi có đất feralit diện tích lớn thích hợp cây công nghiệp, cây ăn quả lâu năm và nhiều đồng cỏ thích hợp chăn nuôi gia súc lớn (trâu, bò).'
+      },
+      {
+        id: '12-14', lesson: 12, num: 14,
+        question: 'Vùng có bình quân lương thực đầu người cao nhất cả nước là',
+        options: ['Đồng bằng sông Hồng.', 'Đồng bằng sông Cửu Long.', 'Đông Nam Bộ.', 'Bắc Trung Bộ.'],
+        answer: 1,
+        explanation: 'Đồng bằng sông Cửu Long chiếm hơn 50% sản lượng lúa cả nước trong khi dân số ít hơn mật độ ở ĐBSH, nên bình quân lương thực đầu người luôn cao nhất cả nước.'
+      },
+      {
+        id: '12-15', lesson: 12, num: 15,
+        question: 'Việc hình thành và mở rộng các vùng chuyên canh cây công nghiệp ở miền núi và trung du phải gắn liền với việc',
+        options: ['cải tạo nguồn đất đai.', 'đẩy mạnh thâm canh.', 'trồng và bảo vệ rừng.', 'giải quyết lương thực.'],
+        answer: 2,
+        explanation: 'Miền núi và trung du có độ dốc lớn, mưa nhiều dễ gây xói mòn, rửa trôi đất, nên mở rộng vùng chuyên canh phải đi đôi với trồng và bảo vệ rừng để giữ nước và chống xói mòn.'
+      },
+      {
+        id: '12-16', lesson: 12, num: 16, media: 'b12_bo',
+        question: 'Theo bảng số liệu, nhận xét nào sau đây đúng về sự thay đổi số lượng bò và sản lượng thịt bò của nước ta, giai đoạn 2015 - 2024?',
+        options: ['Số lượng bò tăng nhanh hơn sản lượng thịt bò.', 'Sản lượng thịt bò giảm liên tục.', 'Số lượng bò tăng liên tục.', 'Sản lượng thịt bò tăng nhanh hơn số lượng bò.'],
+        answer: 3,
+        explanation: 'Từ 2015 đến 2024: số lượng bò tăng từ 5749,9 lên 6212,2 nghìn con (gấp ~1,08 lần, tăng 8,0%), trong khi sản lượng thịt bò tăng từ 346,2 lên 490,9 nghìn tấn (gấp ~1,42 lần, tăng 41,8%). Vậy sản lượng thịt bò tăng nhanh hơn số lượng bò.'
+      },
+      {
+        id: '12-17', lesson: 12, num: 17, media: 'b12_trau',
+        question: 'Theo bảng số liệu, nhận xét nào sau đây đúng về sự thay đổi số lượng trâu và sản lượng thịt trâu của nước ta, giai đoạn 2015 - 2024?',
+        options: ['Số lượng trâu tăng liên tục.', 'Sản lượng thịt trâu tăng liên tục.', 'Số lượng trâu giảm liên tục.', 'Sản lượng thịt trâu giảm liên tục.'],
+        answer: 2,
+        explanation: 'Số lượng trâu giảm liên tục qua tất cả các mốc năm: 2626,1 → 2605,1 → 2388,8 → 2332,8 → 2032,4 nghìn con (trong khi sản lượng thịt trâu tăng giảm không liên tục).'
+      },
+      {
+        id: '12-18', lesson: 12, num: 18, media: 'b12_lua_ngo',
+        question: 'Theo bảng số liệu, nhận xét nào sau đây đúng về sự thay đổi diện tích lúa và ngô của nước ta, giai đoạn 2018 - 2024?',
+        options: ['Ngô giảm gấp 2 lần lúa.', 'Lúa giảm ít hơn ngô.', 'Lúa giảm nhanh hơn ngô.', 'Ngô giảm nhanh hơn lúa.'],
+        answer: 3,
+        explanation: 'Xét tốc độ giảm (2024 so với 2018): Lúa giảm còn 7127,1 / 7570,9 ≈ 94,1% (giảm 5,9%); Ngô giảm còn 871,5 / 1032,9 ≈ 84,4% (giảm 15,6%). Vậy diện tích ngô giảm nhanh hơn lúa (về số tuyệt đối lúa giảm 443,8 nghìn ha > ngô giảm 161,4 nghìn ha nên B sai).'
+      },
+      {
+        id: '12-19', lesson: 12, num: 19, media: 'b12_trau',
+        question: 'Theo bảng số liệu, để thể hiện sự thay đổi số lượng trâu và sản lượng thịt trâu của nước ta giai đoạn 2015 - 2024, các dạng biểu đồ nào sau đây là thích hợp?',
+        options: ['Cột, kết hợp, miền.', 'Kết hợp, cột, đường.', 'Đường, cột, tròn.', 'Miền, kết hợp, tròn.'],
+        answer: 1,
+        explanation: 'Bảng số liệu có 2 đối tượng khác đơn vị tính (nghìn con và nghìn tấn) qua 5 mốc năm và hỏi "sự thay đổi". Biểu đồ thích hợp là kết hợp (cột và đường), cột (cột ghép 2 trục tung) hoặc đường (tốc độ tăng trưởng). Biểu đồ tròn và miền chỉ dùng cho cơ cấu nên loại.'
+      },
+      {
+        id: '12-20', lesson: 12, num: 20, media: 'b12_lua_muavu',
+        question: 'Theo bảng số liệu, để thể hiện cơ cấu diện tích lúa cả năm phân theo mùa vụ của nước ta giai đoạn 2018 - 2024, các dạng biểu đồ nào sau đây là thích hợp?',
+        options: ['Tròn, cột, miền.', 'Kết hợp, cột, đường.', 'Đường, cột, tròn.', 'Miền, kết hợp, tròn.'],
+        answer: 0,
+        explanation: 'Bảng số liệu có đầy đủ các thành phần cộng lại bằng Tổng số (100%) qua 3 mốc năm (2018, 2020, 2024) và yêu cầu thể hiện "cơ cấu". Các dạng biểu đồ thể hiện cơ cấu thích hợp là Tròn (3 hình tròn), Cột (cột chồng 100%) và Miền.'
+      },
+
+      // ==================== BÀI 13: LÂM NGHIỆP VÀ THỦY SẢN (34 CÂU) ====================
+      {
+        id: '13-1', lesson: 13, num: 1,
+        question: 'Ngành thủy sản nước ta hiện nay đang phát triển mạnh mẽ theo xu hướng nào sau đây?',
+        options: ['Đẩy mạnh hoạt động nuôi trồng.', 'Chỉ tập trung khai thác ven bờ.', 'Ngừng hoàn toàn việc đánh bắt cá.', 'Giảm bớt các sản phẩm xuất khẩu.'],
+        answer: 0,
+        explanation: 'Ngành thủy sản nước ta đang đẩy mạnh nuôi trồng (đặc biệt là nuôi công nghiệp, ứng dụng công nghệ cao) để chủ động nguồn nguyên liệu xuất khẩu và bảo vệ nguồn lợi tự nhiên.'
+      },
+      {
+        id: '13-2', lesson: 13, num: 2,
+        question: 'Yếu tố giúp hoạt động khai thác hải sản của nước ta ngày càng đạt hiệu quả cao hơn là',
+        options: ['tàu thuyền, ngư cụ được hiện đại.', 'hải sản vùng ven bờ rất dồi dào.', 'biển Đông ít bão và tần suất giảm.', 'lao động đông và có trình độ cao.'],
+        answer: 0,
+        explanation: 'Việc đầu tư tàu công suất lớn, trang thiết bị định vị, dò cá và ngư cụ hiện đại giúp ngư dân vươn khơi xa bờ và nâng cao hiệu quả đánh bắt.'
+      },
+      {
+        id: '13-3', lesson: 13, num: 3,
+        question: 'Để nâng cao giá trị lâm sản, ngành lâm nghiệp nước ta đang thực hiện việc gắn kết',
+        options: ['cơ sở chế biến với vùng nguyên liệu.', 'trồng rừng với các khu khai khoáng.', 'chăn nuôi với bảo vệ rừng đầu nguồn.', 'sản xuất lúa với vùng rừng ngập mặn.'],
+        answer: 0,
+        explanation: 'Gắn kết vùng nguyên liệu gỗ rừng trồng với công nghiệp chế biến (sản xuất gỗ ván, đồ mộc xuất khẩu) giúp nâng cao giá trị gia tăng của lâm sản.'
+      },
+      {
+        id: '13-4', lesson: 13, num: 4,
+        question: 'Biện pháp quan trọng nhất để bảo vệ tài nguyên rừng ở nước ta hiện nay là',
+        options: ['hạn chế tình trạng du cư.', 'trồng rừng trên đất trống, đồi trọc.', 'triển khai Luật Lâm nghiệp.', 'giao quyền sử dụng, bảo vệ rừng.'],
+        answer: 2,
+        explanation: 'Triển khai thực hiện nghiêm Luật Lâm nghiệp là cơ sở pháp lí quan trọng nhất để quản lí, bảo vệ và phát triển bền vững tài nguyên rừng toàn quốc.'
+      },
+      {
+        id: '13-5', lesson: 13, num: 5,
+        question: 'Vùng nào sau đây có nghề nuôi tôm phát triển nhất nước ta?',
+        options: ['Nam Trung Bộ.', 'Đồng bằng sông Hồng.', 'Đồng bằng sông Cửu Long.', 'Bắc Trung Bộ.'],
+        answer: 2,
+        explanation: 'Đồng bằng sông Cửu Long có diện tích mặt nước lợ, mặn lớn nhất cả nước (Cà Mau, Bạc Liêu, Sóc Trăng...) nên nghề nuôi tôm phát triển mạnh nhất.'
+      },
+      {
+        id: '13-6', lesson: 13, num: 6,
+        question: 'Nghề nuôi cá ba sa trong lồng bè phát triển mạnh trên các sông nào của nước ta?',
+        options: ['Sông Hồng, sông Thái Bình.', 'Sông Mã, sông Cả.', 'Sông Sài Gòn, sông Đồng Nai.', 'Sông Tiền, sông Hậu.'],
+        answer: 3,
+        explanation: 'Sông Tiền và sông Hậu (thuộc ĐBSCL, tiêu biểu là An Giang, Đồng Tháp, Cần Thơ) có nguồn nước ngọt dồi dào quanh năm rất thuận lợi cho nuôi cá tra, cá ba sa lồng bè và ao hầm.'
+      },
+      {
+        id: '13-7', lesson: 13, num: 7,
+        question: 'Hoạt động đánh bắt và nuôi trồng thủy sản ở nước ta gặp những khó khăn chủ yếu nào sau đây?',
+        options: ['Vùng biển rộng lớn, tài nguyên đa dạng.', 'Có nhiều ngư trường, bãi cá lớn.', 'Nhiều bão, áp thấp và ô nhiễm môi trường.', 'Nhiều vũng, vịnh, đầm phá ven bờ.'],
+        answer: 2,
+        explanation: 'Thiên tai (bão, áp thấp nhiệt đới, gió mùa Đông Bắc) và ô nhiễm môi trường nước, dịch bệnh là những trở ngại lớn nhất đối với thủy sản nước ta.'
+      },
+      {
+        id: '13-8', lesson: 13, num: 8,
+        question: 'Việc đẩy mạnh bảo vệ rừng đầu nguồn ở các vùng đồi núi nước ta có ý nghĩa chủ yếu là',
+        options: ['điều tiết nguồn nước và hạn chế thiên tai cho các vùng hạ du.', 'cung cấp nguyên liệu tại chỗ cho ngành công nghiệp sản xuất giấy.', 'tạo ra nhiều mặt hàng lâm sản có giá trị cao phục vụ xuất khẩu.', 'xóa bỏ hoàn toàn khoảng cách về mức sống giữa các vùng miền.'],
+        answer: 0,
+        explanation: 'Rừng đầu nguồn thuộc hệ thống rừng phòng hộ, có chức năng chính là giữ nước, điều tiết dòng chảy, chống xói mòn, lũ quét và sạt lở đất cho vùng hạ lưu.'
+      },
+      {
+        id: '13-9', lesson: 13, num: 9,
+        question: 'Sản lượng thủy sản nuôi trồng ở nước ta hiện nay tăng nhanh hơn khai thác chủ yếu do',
+        options: ['chủ động được sản lượng và đáp ứng tốt nhu cầu của thị trường.', 'các ngư trường ở xa bờ đã hoàn toàn cạn kiệt nguồn lợi hải sản.', 'nhà nước đã ngừng việc đầu tư cho các hoạt động đánh bắt hải sản.', 'không còn chịu tác động của các cơn bão và áp thấp ở Biển Đông.'],
+        answer: 0,
+        explanation: 'Nuôi trồng giúp chủ động đối tượng, thời gian thu hoạch, sản lượng và tiêu chuẩn chất lượng để đáp ứng nhu cầu lớn của thị trường xuất khẩu.'
+      },
+      {
+        id: '13-10', lesson: 13, num: 10,
+        question: 'Nhà Nước chú trọng đánh bắt xa bờ không phải vì',
+        options: ['nguồn lợi thủy sản ngày càng cạn kiệt.', 'ô nhiễm môi trường ngày càng trầm trọng.', 'nâng cao hiệu quả đời sống cho ngư dân.', 'có nhiều phương tiện đánh bắt hiện đại.'],
+        answer: 3,
+        explanation: 'Đánh bắt xa bờ nhằm khai thác tốt nguồn lợi hải sản xa bờ (khi ven bờ suy giảm, ô nhiễm), nâng cao thu nhập ngư dân và bảo vệ chủ quyền biển đảo. Việc có phương tiện hiện đại là điều kiện thực hiện chứ không phải mục đích "vì sao chú trọng".'
+      },
+      {
+        id: '13-11', lesson: 13, num: 11,
+        question: 'Nguyên nhân chủ yếu làm cho sản lượng khai thác hải sản ở nước ta tăng nhanh trong thời gian gần đây là',
+        options: ['mở rộng thị trường.', 'phát triển công nghiệp chế biến.', 'tàu thuyền và ngư cụ ngày càng hiện đại.', 'Ngư dân có nhiều kinh nghiệm.'],
+        answer: 2,
+        explanation: 'Nhờ hiện đại hóa tàu thuyền công suất lớn và ngư cụ nên năng lực đánh bắt xa bờ tăng lên, kéo theo sản lượng khai thác hải sản tăng nhanh.'
+      },
+      {
+        id: '13-12', lesson: 13, num: 12,
+        question: 'Khó khăn nào sau đây là lớn nhất làm gián đoạn thời gian khai thác hải sản ở nước ta?',
+        options: ['Nguồn lợi thủy sản bị suy giảm.', 'Địa hình bờ biển rất phức tạp.', 'Môi trường ven biển bị suy thoái.', 'Có nhiều bão và gió mùa Đông Bắc.'],
+        answer: 3,
+        explanation: 'Hàng năm Biển Đông có nhiều cơn bão, áp thấp nhiệt đới và gió mùa Đông Bắc khiến tàu thuyền phải nằm bờ, làm gián đoạn trực tiếp số ngày ra khơi khai thác.'
+      },
+      {
+        id: '13-13', lesson: 13, num: 13,
+        question: 'Nguyên nhân nào sau đây là chủ yếu làm cho năng suất lao động trong ngành khai thác thủy sản nước ta còn thấp?',
+        options: ['Tàu thuyền, ngư cụ chậm được đổi mới.', 'Hoạt động của bão, dải hội tụ nhiệt đới.', 'Nguồn lợi thủy sản ngày càng suy giảm.', 'Thiếu đội ngũ lao động có kĩ thuật cao.'],
+        answer: 0,
+        explanation: 'Phần lớn tàu thuyền đánh bắt của nước ta trước đây có công suất nhỏ, ngư cụ thủ công chậm đổi mới nên năng suất lao động tính trên mỗi ngư dân còn thấp.'
+      },
+      {
+        id: '13-14', lesson: 13, num: 14,
+        question: 'Điều kiện thuận lợi nhất cho nuôi trồng thủy sản nước mặn ở nước ta là có',
+        options: ['sông suối, kênh rạch và ao hồ dày đặc.', 'diện tích mặt nước lớn ở các đồng ruộng.', 'nhiều bãi triều, đầm phá và cửa sông.', 'nhiều vũng, vịnh và vùng biển ven các đảo.'],
+        answer: 3,
+        explanation: 'Các vũng, vịnh kín gió và vùng biển ven các đảo có độ mặn ổn định là điều kiện lí tưởng cho nuôi trồng thủy sản nước mặn (cá biển, tôm hùm, nhuyễn thể). Bãi triều, đầm phá, cửa sông thuận lợi cho thủy sản nước lợ.'
+      },
+      {
+        id: '13-15', lesson: 13, num: 15,
+        question: 'Vai trò quan trọng về mặt môi trường của tài nguyên rừng ở nước ta là',
+        options: ['bảo tồn các nguồn gen sinh vật.', 'cung cấp gỗ cho ngành chế biến.', 'tạo nguồn hàng cho xuất khẩu gỗ.', 'giải quyết việc làm cho người dân.'],
+        answer: 0,
+        explanation: 'Bảo tồn nguồn gen sinh vật quý hiếm, duy trì đa dạng sinh học và cân bằng sinh thái là vai trò môi trường quan trọng của rừng (các phương án B, C, D là vai trò kinh tế - xã hội).'
+      },
+      {
+        id: '13-16', lesson: 13, num: 16,
+        question: 'Các hoạt động chính của ngành lâm nghiệp nước ta hiện nay bao gồm',
+        options: ['khai thác, chế biến và trồng rừng.', 'nuôi tôm và đánh bắt cá xa bờ.', 'trồng cây lúa và các loại rau màu.', 'chăn nuôi gia súc lớn và gia cầm.'],
+        answer: 0,
+        explanation: 'Ngành lâm nghiệp gồm lâm sinh (trồng rừng, khoanh nuôi tái sinh, bảo vệ rừng) và khai thác, chế biến gỗ cùng lâm sản.'
+      },
+      {
+        id: '13-17', lesson: 13, num: 17,
+        question: 'Tỉnh nào có sản lượng khai thác thủy sản lớn nhất trong các tỉnh sau đây?',
+        options: ['An Giang.', 'Nghệ An.', 'Quảng Trị.', 'Thanh Hóa.'],
+        answer: 0,
+        explanation: 'Theo đơn vị hành chính mới (sáp nhập Kiên Giang và An Giang thành tỉnh An Giang), An Giang sở hữu ngư trường Cà Mau - Kiên Giang rộng lớn và đội tàu đánh bắt hàng đầu cả nước nên có sản lượng khai thác thủy sản lớn nhất.'
+      },
+      {
+        id: '13-18', lesson: 13, num: 18,
+        question: 'Khai thác thủy sản ở nước ta hiện nay',
+        options: ['chưa cải tiến về phương tiện.', 'chỉ tập trung ở các sông lớn.', 'đang đẩy mạnh đánh bắt xa bờ.', 'sản lượng lớn hơn nuôi trồng.'],
+        answer: 2,
+        explanation: 'Khai thác thủy sản hiện nay chú trọng đẩy mạnh đánh bắt xa bờ, hạn chế đánh bắt tận diệt ven bờ (hiện tại sản lượng nuôi trồng đã lớn hơn khai thác).'
+      },
+      {
+        id: '13-19', lesson: 13, num: 19,
+        question: 'Nuôi trồng thủy sản ở nước ta hiện nay',
+        options: ['tập trung ở các hồ thủy điện.', 'đa dạng về đối tượng nuôi.', 'hoàn toàn nuôi công nghiệp.', 'sản lượng có xu hướng giảm.'],
+        answer: 1,
+        explanation: 'Đối tượng nuôi trồng ngày càng đa dạng (tôm sú, tôm thẻ chân trắng, cá tra, cá ba sa, nhuyễn thể, cá biển, rong biển...).'
+      },
+      {
+        id: '13-20', lesson: 13, num: 20,
+        question: 'Việc ứng dụng các tiến bộ khoa học và công nghệ vào ngành lâm nghiệp ở nước ta nhằm',
+        options: ['nâng cao năng suất và chất lượng.', 'giảm diện tích các loại rừng giàu.', 'tập trung khai thác mọi loại gỗ.', 'thu hẹp quy mô các vườn quốc gia.'],
+        answer: 0,
+        explanation: 'Áp dụng công nghệ sinh học trong chọn tạo giống cây lâm nghiệp, kĩ thuật thâm canh rừng và chế biến sâu giúp nâng cao năng suất và chất lượng rừng trồng.'
+      },
+      {
+        id: '13-21', lesson: 13, num: 21,
+        question: 'Vùng biển nước ta có nguồn lợi hải sản phong phú và đa dạng chủ yếu là do có',
+        options: ['sự giao thoa của các dòng hải lưu.', 'nhiều đảo và quần đảo ở ven bờ.', 'thềm lục địa rất hẹp và rất sâu.', 'hệ thống rừng ngập mặn rộng lớn.'],
+        answer: 0,
+        explanation: 'Biển nước ta nằm trong vùng nhiệt đới ẩm gió mùa, có sự gặp gỡ/giao thoa của các dòng hải lưu nóng và lạnh theo mùa nên nguồn thức ăn sinh vật phù du phong phú, tạo nên hệ sinh thái hải sản đa dạng.'
+      },
+      {
+        id: '13-22', lesson: 13, num: 22,
+        question: 'Hoạt động nuôi trồng thủy sản nước ngọt ở nước ta phát triển thuận lợi dựa trên',
+        options: ['hệ thống sông ngòi, ao hồ.', 'các bãi triều và đầm phá.', 'các đảo và quần đảo xa bờ.', 'vũng vịnh nước sâu và kín gió.'],
+        answer: 0,
+        explanation: 'Mạng lưới sông ngòi, kênh rạch chằng chịt cùng nhiều ao hồ, ô trũng ở đồng bằng cung cấp diện tích mặt nước ngọt lớn để nuôi thủy sản nước ngọt.'
+      },
+      {
+        id: '13-23', lesson: 13, num: 23,
+        question: 'Việc nâng cao trình độ người lao động trong ngành lâm nghiệp nước ta hiện nay nhằm',
+        options: ['tăng cường hiệu quả bảo vệ và nâng cao giá trị của sản phẩm rừng.', 'khai thác triệt để các nguồn gỗ quý ở những khu rừng đặc dụng.', 'chuyển dịch hoàn toàn lao động nông thôn sang sản xuất lâm nghiệp.', 'dừng hoạt động khai thác rừng để phục hồi tự nhiên, bảo vệ môi trường.'],
+        answer: 0,
+        explanation: 'Lao động có trình độ kĩ thuật giúp áp dụng tốt quy trình trồng, chăm sóc, bảo vệ rừng bền vững và nâng cao chất lượng chế biến lâm sản.'
+      },
+      {
+        id: '13-24', lesson: 13, num: 24,
+        question: 'Hoạt động khai thác hải sản ở nước ta hiện nay có xu hướng đẩy mạnh xa bờ chủ yếu để',
+        options: ['khai thác tốt nguồn lợi hải sản và bảo vệ chủ quyền biển đảo.', 'thay thế hoàn toàn các hoạt động nuôi trồng thủy sản ven biển.', 'giải quyết triệt để vấn đề ô nhiễm môi trường nước tại cửa sông.', 'hạn chế tác động của các dòng hải lưu và gió mùa tại vùng ven.'],
+        answer: 0,
+        explanation: 'Đánh bắt xa bờ giúp khai thác nguồn hải sản có giá trị kinh tế cao ngoài khơi, giảm áp lực lên vùng ven bờ và góp phần khẳng định, bảo vệ chủ quyền vùng biển, đảo của Tổ quốc.'
+      },
+      {
+        id: '13-25', lesson: 13, num: 25, media: 'b13_chart_rung',
+        question: 'Nhận xét nào sau đây đúng với biểu đồ diện tích rừng trồng mới tập trung trên?',
+        options: [
+          'Tổng diện tích rừng trồng mới tập trung của nước ta tăng liên tục.',
+          'Năm 2024 so với năm 2018, diện tích rừng trồng mới là rừng sản xuất tăng.',
+          'Năm 2024 so với năm 2018, diện tích rừng trồng mới là rừng khác tăng 6,6 nghìn ha.',
+          'Tổng diện tích rừng trồng mới tập trung của nước ta giảm liên tục.'
+        ],
+        answer: 1,
+        explanation: 'Năm 2018 rừng sản xuất là 268 nghìn ha, đến năm 2024 tăng lên 296,2 nghìn ha (tăng 28,2 nghìn ha). Tổng diện tích biến động (282,4 → 269,9 → 306,5 → 304) nên A, D sai; rừng khác giảm từ 14,4 xuống 7,8 nghìn ha nên C sai.'
+      },
+      {
+        id: '13-26', lesson: 13, num: 26, media: 'b13_chart_thuysan',
+        question: 'Nhận xét nào sau đây đúng với biểu đồ cơ cấu sản lượng thủy sản trên?',
+        options: [
+          'Tỉ trọng sản lượng khai thác giảm liên tục trong giai đoạn 2018 - 2024.',
+          'Tỉ trọng sản lượng khai thác tăng liên tục trong giai đoạn 2018 - 2024.',
+          'Tỉ trọng sản lượng nuôi trồng giảm liên tục trong giai đoạn 2018 - 2024.',
+          'Năm 2024, tỉ trọng sản lượng khai thác cao hơn tỉ trọng sản lượng nuôi trồng là 20,2%.'
+        ],
+        answer: 0,
+        explanation: 'Tỉ trọng khai thác giảm liên tục qua các năm: 46,4% (2018) → 45,1% (2020) → 42,5% (2022) → 39,9% (2024). Ngược lại tỉ trọng nuôi trồng tăng liên tục và năm 2024 nuôi trồng cao hơn khai thác là 20,2%.'
+      },
+      {
+        id: '13-27', lesson: 13, num: 27,
+        question: 'Giải pháp trọng tâm để ngành thuỷ sản nước ta tăng sức cạnh tranh và thích ứng với các rào cản thương mại quốc tế là',
+        options: [
+          'phát triển sản xuất theo chuỗi giá trị và đạt tiêu chuẩn chất lượng.',
+          'tập trung khai thác tối đa nguồn lợi hải sản tại các ngư trường lớn.',
+          'hạn chế việc ứng dụng công nghệ cao để giảm chi phí đầu tư ban đầu.',
+          'chỉ tập trung vào thị trường nội địa để tránh các biến động thế giới.'
+        ],
+        answer: 0,
+        explanation: 'Tổ chức sản xuất theo chuỗi giá trị khép kín (con giống – nuôi trồng/khai thác – chế biến – tiêu thụ) gắn với truy xuất nguồn gốc và đạt các tiêu chuẩn quốc tế (VietGAP, GlobalGAP, ASC, chống khai thác IUU) là giải pháp then chốt vượt rào cản thương mại.'
+      },
+      {
+        id: '13-28', lesson: 13, num: 28,
+        question: 'Ngư trường Cà Mau - Kiên Giang (nay là An Giang) là một trong những ngư trường lớn nhất nước ta do khu vực này có',
+        options: [
+          'các dòng hải lưu, thềm lục địa nông, nhiều cửa sông và bãi triều.',
+          'bờ biển khúc khuỷu, nhiều vùng vịnh, đầm phá, các đảo ven bờ.',
+          'các dòng hải lưu, nhiều cửa sông lớn, biển sâu, địa hình đa dạng.',
+          'bờ biển khúc khuỷu, hệ thống đảo ven bờ dày đặc, cửa sông lớn.'
+        ],
+        answer: 0,
+        explanation: 'Vùng biển Tây Nam Bộ (Cà Mau - Kiên Giang) có thềm lục địa nông và rộng, có dòng hải lưu và hệ thống sông Cửu Long đổ ra nhiều cửa sông, bãi triều rộng cung cấp nguồn dinh dưỡng dồi dào cho tôm cá. (Bờ biển khúc khuỷu, nhiều vũng vịnh, đầm phá là đặc điểm của Duyên hải Nam Trung Bộ).'
+      },
+      {
+        id: '13-29', lesson: 13, num: 29,
+        question: 'Ý nghĩa chủ yếu của việc đẩy mạnh đánh bắt và nuôi trồng thủy sản ở nước ta là',
+        options: [
+          'thu hút nhiều nguồn vốn đầu tư, sử dụng hợp lí tài nguyên biển.',
+          'đa dạng hóa sản xuất nông nghiệp, tạo việc làm, nguồn hàng xuất khẩu.',
+          'tăng thu nhập cho người dân và khai thác tối đa các nguồn lợi thủy sản.',
+          'cung cấp nguyên liệu cho ngành công nghiệp, thu hút vốn ở ngoài nước.'
+        ],
+        answer: 1,
+        explanation: 'Đẩy mạnh thủy sản giúp chuyển dịch cơ cấu và đa dạng hóa sản xuất nông nghiệp, giải quyết việc làm nâng cao đời sống cho ngư dân và tạo nguồn hàng xuất khẩu chủ lực thu ngoại tệ lớn.'
+      },
+      {
+        id: '13-30', lesson: 13, num: 30,
+        question: 'Nghề nuôi tôm ở nước ta phát triển mạnh trong những năm trở lại đây chủ yếu là do',
+        options: [
+          'thị trường xuất khẩu được mở rộng, hiệu quả ngày càng cao.',
+          'điều kiện nuôi thuận lợi, kĩ thuật nuôi ngày càng được cải tiến.',
+          'giá trị thương phẩm nâng cao, công nghiệp chế biến phát triển.',
+          'chính sách đầu tư phát triển nuôi trồng thủy sản của nhà nước.'
+        ],
+        answer: 0,
+        explanation: 'Nhu cầu lớn của thị trường xuất khẩu (Hoa Kỳ, EU, Nhật Bản...) mở rộng cùng hiệu quả kinh tế cao mang lại lợi nhuận lớn là động lực chủ yếu thúc đẩy nghề nuôi tôm phát triển mạnh.'
+      },
+      {
+        id: '13-31', lesson: 13, num: 31,
+        question: 'Việc đẩy mạnh mô hình nông lâm kết hợp tại các vùng đồi núi nước ta hiện nay có ý nghĩa chiến lược chủ yếu nhằm',
+        options: [
+          'nâng cao hiệu quả kinh tế và đảm bảo tính bền vững của môi trường.',
+          'thay thế hoàn toàn vai trò của rừng tự nhiên bằng các loại cây ăn quả.',
+          'chuyển dịch lao động nông nghiệp sang các ngành chế biến gỗ.',
+          'khai thác triệt để các nguồn gỗ quý từ hệ thống rừng đặc dụng.'
+        ],
+        answer: 0,
+        explanation: 'Mô hình nông - lâm kết hợp vừa tạo thu nhập ổn định cho người dân miền núi (kinh tế), vừa giữ độ che phủ đất, chống xói mòn và bảo vệ hệ sinh thái (môi trường).'
+      },
+      {
+        id: '13-32', lesson: 13, num: 32, media: 'b13_table_rung',
+        question: 'Theo bảng số liệu, để thể hiện sự thay đổi cơ cấu diện tích rừng của nước ta giai đoạn 1943 - 2024, các dạng biểu đồ nào sau đây là thích hợp?',
+        options: ['Cột, miền, tròn.', 'Đường, cột, kết hợp.', 'Tròn, kết hợp, cột.', 'Miền, đường, cột.'],
+        answer: 0,
+        explanation: 'Bảng số liệu có Tổng và các thành phần (Rừng tự nhiên + Rừng trồng = Tổng) qua 3 mốc năm (1943, 2010, 2024), yêu cầu thể hiện "sự thay đổi cơ cấu". Do đó biểu đồ Cột (cột chồng 100%), Miền và Tròn (3 biểu đồ tròn) đều thích hợp.'
+      },
+      {
+        id: '13-33', lesson: 13, num: 33, media: 'b13_table_ts_quymo',
+        question: 'Theo bảng số liệu, để thể hiện sự thay đổi quy mô sản lượng thủy sản khai thác và nuôi trồng của nước ta giai đoạn 2015 - 2024, các dạng biểu đồ nào sau đây là thích hợp?',
+        options: ['Miền, tròn.', 'Kết hợp, cột.', 'Cột, tròn.', 'Đường, cột.'],
+        answer: 3,
+        explanation: 'Bảng số liệu có cùng đơn vị (nghìn tấn) qua 5 mốc năm, hỏi "sự thay đổi quy mô". Biểu đồ Cột (cột ghép/cột chồng) và biểu đồ Đường (biểu diễn sự thay đổi quy mô/tốc độ qua nhiều năm) là thích hợp. Tròn và Miền chỉ dùng cho cơ cấu nên loại.'
+      },
+      {
+        id: '13-34', lesson: 13, num: 34, media: 'b13_table_ts_nuoitrong',
+        question: 'Theo bảng số liệu, để thể hiện sự thay đổi cơ cấu sản lượng thủy sản nuôi trồng của nước ta giai đoạn 2015 - 2024, các dạng biểu đồ nào sau đây là thích hợp?',
+        options: ['Tròn, miền, đường.', 'Đường, cột, kết hợp.', 'Kết hợp, cột, miền.', 'Miền, tròn, cột.'],
+        answer: 3,
+        explanation: 'Bảng gồm 3 thành phần hợp thành toàn bộ sản lượng thủy sản nuôi trồng qua 4 mốc năm, hỏi "sự thay đổi cơ cấu". Các biểu đồ thể hiện cơ cấu thích hợp gồm: Miền, Tròn (4 hình tròn) và Cột (cột chồng 100%).'
+      },
+
+      // ==================== BÀI 14: TỔ CHỨC LÃNH THỔ NÔNG NGHIỆP (49 CÂU) ====================
+      // --- Phần 1: Nhận biết (17 câu) ---
+      {
+        id: '14-NB-1', lesson: 14, level: 'Nhận biết', num: 1,
+        question: 'Các khu nông nghiệp công nghệ cao thường được phân bố ở những nơi có thuận lợi về',
+        options: ['hạ tầng và công nghệ.', 'địa hình rất bằng phẳng.', 'nguồn tài nguyên lớn.', 'vị trí giáp biển Đông.'],
+        answer: 0,
+        explanation: 'Khu nông nghiệp công nghệ cao đòi hỏi hệ thống cơ sở hạ tầng đồng bộ, hiện đại và gắn với các trung tâm nghiên cứu khoa học - công nghệ.'
+      },
+      {
+        id: '14-NB-2', lesson: 14, level: 'Nhận biết', num: 2,
+        question: 'Việc phát triển các mô hình vùng chuyên canh nông nghiệp hữu cơ ở nước ta nhằm hướng tới',
+        options: ['sự phát triển bền vững.', 'bảo vệ rừng đầu nguồn.', 'tăng nhanh sản lượng.', 'sản xuất tự cung tự cấp.'],
+        answer: 0,
+        explanation: 'Nông nghiệp hữu cơ hạn chế hóa chất, bảo vệ đất, nước và sức khỏe người tiêu dùng, hướng tới mục tiêu phát triển nông nghiệp bền vững.'
+      },
+      {
+        id: '14-NB-3', lesson: 14, level: 'Nhận biết', num: 3,
+        question: 'Hình thức tổ chức sản xuất nông nghiệp nào sau đây được thực hiện dựa trên sở hữu tư liệu độc lập?',
+        options: ['Hình thức trang trại.', 'Hợp tác xã nông nghiệp.', 'Nông trường quốc doanh.', 'Doanh nghiệp nhà nước.'],
+        answer: 0,
+        explanation: 'Trang trại là hình thức tổ chức sản xuất nông nghiệp dựa trên cơ sở sở hữu hoặc quyền sử dụng tư liệu sản xuất (đất đai, vốn, máy móc) độc lập của chủ trang trại.'
+      },
+      {
+        id: '14-NB-4', lesson: 14, level: 'Nhận biết', num: 4,
+        question: 'Hình thức sản xuất chủ yếu nào sau đây đưa nông nghiệp nước ta lên nền sản xuất hàng hóa?',
+        options: ['Hợp tác xã.', 'Nông trường.', 'Hộ gia đình.', 'Trang trại.'],
+        answer: 3,
+        explanation: 'Kinh tế trang trại với quy mô lớn, chuyên môn hóa và đầu tư thâm canh là hình thức chủ yếu từng bước đưa nông nghiệp nước ta lên sản xuất hàng hóa.'
+      },
+      {
+        id: '14-NB-5', lesson: 14, level: 'Nhận biết', num: 5,
+        question: 'Vùng có số lượng trang trại nhiều nhất của nước ta hiện nay là',
+        options: ['Đồng bằng sông Hồng.', 'Bắc Trung Bộ.', 'Đông Nam Bộ.', 'Đồng bằng sông Cửu Long.'],
+        answer: 0,
+        explanation: 'Theo số liệu thống kê mới nhất (năm 2024), Đồng bằng sông Hồng có số lượng trang trại nhiều nhất cả nước (6.378 trang trại, vượt Đồng bằng sông Cửu Long là 5.185 trang trại) nhờ phát triển mạnh trang trại chăn nuôi.'
+      },
+      {
+        id: '14-NB-6', lesson: 14, level: 'Nhận biết', num: 6,
+        question: 'Loại hình trang trại nào sau đây chiếm tỉ trọng cao nhất ở nước ta?',
+        options: ['Trồng cây lâu năm.', 'Chăn nuôi.', 'Trồng cây hằng năm.', 'Nuôi trồng thủy sản.'],
+        answer: 1,
+        explanation: 'Trang trại chăn nuôi chiếm tỉ trọng lớn nhất trong cơ cấu số lượng trang trại của cả nước hiện nay.'
+      },
+      {
+        id: '14-NB-7', lesson: 14, level: 'Nhận biết', num: 7,
+        question: 'Vùng nông nghiệp ứng dụng công nghệ cao được hiểu tương đương với',
+        options: ['vùng chuyên canh.', 'vùng luân canh.', 'vùng quảng canh.', 'vùng xen canh.'],
+        answer: 0,
+        explanation: 'Theo quy định của Luật Công nghệ cao, vùng nông nghiệp ứng dụng công nghệ cao là vùng sản xuất nông nghiệp tập trung, liền vùng, liền thửa (tương đương vùng chuyên canh) ứng dụng công nghệ cao để sản xuất hàng hóa.'
+      },
+      {
+        id: '14-NB-8', lesson: 14, level: 'Nhận biết', num: 8,
+        question: 'Vùng nông nghiệp ứng dụng công nghệ cao được yêu cầu phải có đặc điểm nào sau đây?',
+        options: ['Nằm rải rác.', 'Liền vùng, liền thửa.', 'Tối thiểu trên 1000 ha.', 'Nhiều loại nông sản.'],
+        answer: 1,
+        explanation: 'Vùng nông nghiệp ứng dụng công nghệ cao phải là vùng sản xuất tập trung, liền vùng, liền thửa, chuyên canh một hoặc một số sản phẩm chủ lực.'
+      },
+      {
+        id: '14-NB-9', lesson: 14, level: 'Nhận biết', num: 9,
+        question: 'Giới hạn về địa giới hành chính của một vùng nông nghiệp ứng dụng công nghệ cao thường như thế nào?',
+        options: ['Trong một tỉnh.', 'Trong một xã.', 'Trong nhiều tỉnh.', 'Trong nhiều xã.'],
+        answer: 0,
+        explanation: 'Giới hạn địa giới hành chính của một vùng nông nghiệp ứng dụng công nghệ cao được quy hoạch nằm trong phạm vi một tỉnh, thành phố trực thuộc Trung ương.'
+      },
+      {
+        id: '14-NB-10', lesson: 14, level: 'Nhận biết', num: 10,
+        question: 'Trong cơ cấu tổ chức lãnh thổ nông nghiệp nước ta, khu nông nghiệp công nghệ cao giữ vai trò',
+        options: ['là hạt nhân phát triển.', 'thay thế vùng chuyên canh.', 'chỉ dành cho ngành dịch vụ.', 'hạn chế dùng lao động.'],
+        answer: 0,
+        explanation: 'Khu nông nghiệp công nghệ cao là hạt nhân nghiên cứu, thử nghiệm, trình diễn và chuyển giao tiến bộ khoa học công nghệ lan tỏa ra các vùng sản xuất nông nghiệp.'
+      },
+      {
+        id: '14-NB-11', lesson: 14, level: 'Nhận biết', num: 11,
+        question: 'Vùng chuyên canh là vùng tập trung phát triển một hoặc vài loại sản phẩm phù hợp với',
+        options: ['điều kiện sinh thái nông nghiệp.', 'diện tích đất trồng.', 'mật độ dân cư rất thấp.', 'tiến trình đô thị hóa.'],
+        answer: 0,
+        explanation: 'Vùng chuyên canh được hình thành dựa trên sự phù hợp với điều kiện sinh thái nông nghiệp (đất đai, khí hậu, nguồn nước) của từng địa phương để đạt năng suất và chất lượng cao.'
+      },
+      {
+        id: '14-NB-12', lesson: 14, level: 'Nhận biết', num: 12,
+        question: 'Một trong những mục tiêu chính của việc hình thành các vùng chuyên canh ở nước ta là',
+        options: ['tạo khối lượng hàng lớn.', 'giảm sử dụng lao động.', 'tăng cường vốn trong nước.', 'phục vụ người dân tại chỗ.'],
+        answer: 0,
+        explanation: 'Vùng chuyên canh tập trung sản xuất quy mô lớn nhằm tạo ra khối lượng nông sản hàng hóa lớn, đồng nhất cung cấp cho công nghiệp chế biến và xuất khẩu.'
+      },
+      {
+        id: '14-NB-13', lesson: 14, level: 'Nhận biết', num: 13,
+        question: 'Khu nông nghiệp công nghệ cao là khu vực',
+        options: [
+          'nhân giống cây trồng, vật nuôi bằng phương pháp truyền thống.',
+          'trồng trọt và chăn nuôi thông thường với quy mô lớn hoặc rất lớn.',
+          'ứng dụng thành tựu nghiên cứu và phát triển công nghệ cao vào lĩnh vực nông nghiệp.',
+          'thực hiện việc biến nông sản tập trung ứng dụng công nghệ hiện đại.'
+        ],
+        answer: 2,
+        explanation: 'Khu nông nghiệp công nghệ cao là khu công nghệ cao tập trung thực hiện hoạt động ứng dụng thành tựu nghiên cứu và phát triển công nghệ cao vào lĩnh vực nông nghiệp.'
+      },
+      {
+        id: '14-NB-14', lesson: 14, level: 'Nhận biết', num: 14,
+        question: 'Hình thức kinh tế trang trại ở nước ta hiện nay gắn liền với',
+        options: ['nền kinh tế hàng hóa.', 'nền kinh tế bao cấp.', 'lối sản xuất tự cấp.', 'việc di dân tự phát.'],
+        answer: 0,
+        explanation: 'Kinh tế trang trại phát triển gắn liền với nền kinh tế thị trường định hướng sản xuất hàng hóa tập trung.'
+      },
+      {
+        id: '14-NB-15', lesson: 14, level: 'Nhận biết', num: 15,
+        question: 'Đặc điểm cơ bản của hình thức sản xuất trang trại ở nước ta hiện nay là',
+        options: ['quy mô sản xuất lớn.', 'chỉ sử dụng vốn vay.', 'không cần có chủ trại.', 'lao động thủ công.'],
+        answer: 0,
+        explanation: 'Trang trại có quy mô đất đai, vốn đầu tư và sản lượng hàng hóa lớn hơn nhiều so với kinh tế hộ gia đình truyền thống.'
+      },
+      {
+        id: '14-NB-16', lesson: 14, level: 'Nhận biết', num: 16,
+        question: 'Việc hình thành các vùng chuyên canh cây công nghiệp ở nước ta thường được gắn kết với',
+        options: ['công nghiệp chế biến.', 'vùng đô thị hóa lớn.', 'khu vực khai khoáng.', 'vùng trồng lúa thâm.'],
+        answer: 0,
+        explanation: 'Sản phẩm cây công nghiệp cần được sơ chế và chế biến sâu để bảo quản lâu dài và nâng cao giá trị nên vùng chuyên canh luôn gắn chặt với công nghiệp chế biến.'
+      },
+      {
+        id: '14-NB-17', lesson: 14, level: 'Nhận biết', num: 17,
+        question: 'Khu nông nghiệp công nghệ cao là nơi tập trung thực hiện các hoạt động chủ yếu về',
+        options: ['nghiên cứu ứng dụng.', 'mua bán hải sản tươi.', 'trồng cây lương thực.', 'khai thác khoáng sản.'],
+        answer: 0,
+        explanation: 'Hoạt động cốt lõi của khu nông nghiệp công nghệ cao là nghiên cứu ứng dụng, thử nghiệm, ươm tạo doanh nghiệp nông nghiệp công nghệ cao và sản xuất sản phẩm mẫu.'
+      },
+
+      // --- Phần 2: Thông hiểu (16 câu) ---
+      {
+        id: '14-TH-1', lesson: 14, level: 'Thông hiểu', num: 1,
+        question: 'Sự thay đổi cơ cấu trang trại ở nước ta theo hướng tăng tỉ trọng trang trại chăn nuôi chủ yếu nhằm',
+        options: ['đáp ứng nhu cầu thị trường và nâng cao hiệu quả.', 'xóa bỏ hoàn toàn các loại hình trang trại trồng trọt.', 'hạn chế việc phụ thuộc các tiến bộ khoa học kĩ thuật.', 'tập trung mọi nguồn lực vào việc sản xuất lương thực.'],
+        answer: 0,
+        explanation: 'Đời sống người dân nâng cao làm nhu cầu tiêu thụ thịt, trứng, sữa tăng mạnh; chăn nuôi quy mô trang trại cho hiệu quả kinh tế cao và quay vòng vốn nhanh.'
+      },
+      {
+        id: '14-TH-2', lesson: 14, level: 'Thông hiểu', num: 2,
+        question: 'Các khu nông nghiệp công nghệ cao ở nước ta thường được phân bố gần các đô thị lớn chủ yếu vì',
+        options: ['có thị trường tiêu thụ rộng và hạ tầng đồng bộ.', 'tận dụng được diện tích đất nông nghiệp rất lớn.', 'không chịu tác động từ thiên tai và biến đổi khí hậu.', 'giải quyết việc làm cho toàn bộ lao động thành phố.'],
+        answer: 0,
+        explanation: 'Gần các đô thị lớn có cơ sở hạ tầng kĩ thuật đồng bộ, tập trung nhiều viện nghiên cứu, trường đại học (nguồn nhân lực chất lượng cao) và thị trường tiêu thụ nông sản chất lượng cao rộng lớn.'
+      },
+      {
+        id: '14-TH-3', lesson: 14, level: 'Thông hiểu', num: 3,
+        question: 'Việc hình thành các vùng chuyên canh nông nghiệp ở nước ta hiện nay có ý nghĩa chiến lược để',
+        options: ['khai thác thế mạnh địa phương, tạo ra hàng hóa.', 'thu hẹp quy mô của các hộ gia đình ở nông thôn.', 'hạn chế sự giao lưu kinh tế giữa các vùng miền.', 'hạn chế phụ thuộc vào các hoạt động công nghiệp.'],
+        answer: 0,
+        explanation: 'Vùng chuyên canh giúp phát huy tối đa lợi thế sinh thái riêng của từng vùng, từ đó tạo ra khối lượng nông sản hàng hóa lớn phục vụ chế biến và xuất khẩu.'
+      },
+      {
+        id: '14-TH-4', lesson: 14, level: 'Thông hiểu', num: 4,
+        question: 'Thế mạnh nông nghiệp chủ yếu ở trung du và miền núi nước ta là',
+        options: ['cây lâu năm và chăn nuôi lợn.', 'chăn gia cầm và cây hàng năm.', 'cây hàng năm và cây lâu năm.', 'cây lâu năm và chăn nuôi gia súc lớn.'],
+        answer: 3,
+        explanation: 'Trung du và miền núi có quỹ đất feralit rộng cho cây công nghiệp/cây ăn quả lâu năm và nhiều đồng cỏ cho chăn nuôi trâu, bò, dê.'
+      },
+      {
+        id: '14-TH-5', lesson: 14, level: 'Thông hiểu', num: 5,
+        question: 'Phát biểu nào sau đây không đúng về hình thức trang trại ở nước ta?',
+        options: ['Những năm gần đây số lượng giảm nhanh.', 'Là những hộ sản xuất hàng hóa quy mô lớn.', 'Những năm gần đây số lượng tăng nhanh.', 'Thúc đẩy sản xuất nông nghiệp hàng hóa.'],
+        answer: 0,
+        explanation: 'Trong những năm gần đây, số lượng trang trại nước ta có xu hướng tăng nhanh cùng với quá trình tích tụ ruộng đất và phát triển nông nghiệp hàng hóa, nên nhận định "số lượng giảm nhanh" là không đúng.'
+      },
+      {
+        id: '14-TH-6', lesson: 14, level: 'Thông hiểu', num: 6,
+        question: 'Nhân tố quan trọng nhất thúc đẩy sự hình thành các vùng chuyên canh ở nước ta là',
+        options: ['lực lượng lao động.', 'khoa học - kĩ thuật.', 'tập quán sản xuất.', 'thị trường tiêu thụ.'],
+        answer: 3,
+        explanation: 'Thị trường tiêu thụ (trong nước và xuất khẩu) đóng vai trò điều tiết sản xuất, quyết định quy mô và hướng chuyên môn hóa của các vùng chuyên canh.'
+      },
+      {
+        id: '14-TH-7', lesson: 14, level: 'Thông hiểu', num: 7,
+        question: 'Việc hình thành các vùng chuyên canh ở nước ta thể hiện xu hướng',
+        options: ['tăng cường tình trạng độc canh.', 'tăng cường chuyên môn hoá sản xuất.', 'đẩy mạnh đa dạng hoá nông nghiệp.', 'tăng cường sự phân hoá lãnh thổ.'],
+        answer: 1,
+        explanation: 'Vùng chuyên canh tập trung sản xuất một hoặc một vài cây trồng, vật nuôi chủ lực phù hợp nhất với điều kiện từng vùng, thể hiện rõ xu hướng chuyên môn hóa sản xuất.'
+      },
+      {
+        id: '14-TH-8', lesson: 14, level: 'Thông hiểu', num: 8,
+        question: 'Việc tăng cường chuyên môn hoá và đẩy mạnh đa dạng hoá nông nghiệp đều có chung một tác dụng là',
+        options: [
+          'khai thác tốt hơn các điều kiện tự nhiên và tài nguyên thiên nhiên.',
+          'giảm thiểu rủi ro nếu thị trường nông sản có biến động gây bất lợi.',
+          'sử dụng tốt nguồn lao động, tạo thêm nhiều việc làm, tăng thu nhập.',
+          'đưa nền nông nghiệp từng bước trở thành nền nông nghiệp hàng hoá.'
+        ],
+        answer: 0,
+        explanation: 'Cả chuyên môn hóa (tập trung vào thế mạnh nổi trội) và đa dạng hóa (tận dụng các tiểu vùng sinh thái khác nhau) đều nhằm khai thác hợp lí và hiệu quả hơn các điều kiện tự nhiên, tài nguyên thiên nhiên của đất nước.'
+      },
+      {
+        id: '14-TH-9', lesson: 14, level: 'Thông hiểu', num: 9,
+        question: 'Ý nghĩa chủ yếu của việc tăng cường chuyên môn hóa sản xuất nông nghiệp ở nước ta là',
+        options: [
+          'tạo thêm nhiều việc làm cho số lượng lớn người lao động.',
+          'đáp ứng tốt nhu cầu chuyển dịch cơ cấu ngành và lãnh thổ.',
+          'khai thác có hiệu quả sự đa dạng, phong phú của tự nhiên.',
+          'tạo ra khối lượng nông sản hàng hóa lớn và có chất lượng.'
+        ],
+        answer: 3,
+        explanation: 'Chuyên môn hóa cho phép đầu tư thâm canh tập trung, áp dụng đồng bộ công nghệ để tạo ra khối lượng nông sản hàng hóa lớn, đồng đều và đạt chất lượng cao.'
+      },
+      {
+        id: '14-TH-10', lesson: 14, level: 'Thông hiểu', num: 10,
+        question: 'Ý nghĩa chủ yếu của kinh tế trang trại đối với nông nghiệp nước ta là',
+        options: [
+          'từng bước đưa nông nghiệp lên sản xuất hàng hóa.',
+          'sử dụng hợp lí tài nguyên vào phát triển sản xuất.',
+          'thúc đẩy nhanh sự chuyển dịch cơ cấu nông nghiệp.',
+          'góp phần vào việc đa dạng hóa cây trồng, vật nuôi.'
+        ],
+        answer: 0,
+        explanation: 'Kinh tế trang trại khắc phục tình trạng sản xuất nhỏ lẻ, manh mún của kinh tế hộ, từng bước đưa nông nghiệp nước ta tiến lên sản xuất hàng hóa quy mô lớn.'
+      },
+      {
+        id: '14-TH-11', lesson: 14, level: 'Thông hiểu', num: 11,
+        question: 'Mục tiêu sản xuất chủ yếu của vùng nông nghiệp ứng dụng công nghệ cao là',
+        options: ['sản xuất phi nông nghiệp.', 'sản xuất thủ công truyền thống.', 'đáp ứng nhu cầu tự cung, tự cấp.', 'sản xuất hàng hóa.'],
+        answer: 3,
+        explanation: 'Vùng nông nghiệp ứng dụng công nghệ cao nhằm sản xuất hàng hóa quy mô lớn, năng suất cao, chất lượng vượt trội và giá trị gia tăng cao.'
+      },
+      {
+        id: '14-TH-12', lesson: 14, level: 'Thông hiểu', num: 12,
+        question: 'Hoạt động sản xuất của vùng nông nghiệp ứng dụng công nghệ cao cần phải phù hợp với',
+        options: [
+          'quy hoạch giao thông vận tải quốc gia.',
+          'quy hoạch xây dựng và phát triển đô thị.',
+          'quy hoạch phát triển nông nghiệp của ngành và địa phương.',
+          'chiến lược phát triển công nghiệp và dịch vụ mỗi địa phương.'
+        ],
+        answer: 2,
+        explanation: 'Các vùng nông nghiệp ứng dụng công nghệ cao phải được hình thành phù hợp với quy hoạch phát triển nông nghiệp của ngành và của từng địa phương.'
+      },
+      {
+        id: '14-TH-13', lesson: 14, level: 'Thông hiểu', num: 13,
+        question: 'Hoạt động cốt lõi được thực hiện trong khu nông nghiệp công nghệ cao là gì?',
+        options: [
+          'Phân phối và tiêu thụ nông sản trên thị trường quốc tế.',
+          'Hội chợ và triển lãm các sản phẩm nông nghiệp truyền thống.',
+          'Ứng dụng thành tựu nghiên cứu và phát triển công nghệ cao.',
+          'Đào tạo nghề phổ thông cho người lao động nông thôn.'
+        ],
+        answer: 2,
+        explanation: 'Khu nông nghiệp công nghệ cao tập trung thực hiện hoạt động ứng dụng thành tựu nghiên cứu và phát triển công nghệ cao vào nông nghiệp (chọn tạo giống, quy trình canh tác hiện đại, thiết bị công nghệ cao).'
+      },
+      {
+        id: '14-TH-14', lesson: 14, level: 'Thông hiểu', num: 14,
+        question: 'Phát triển các mô hình nông nghiệp hữu cơ tại các vùng chuyên canh của nước ta hiện nay nhằm',
+        options: [
+          'nâng cao chất lượng và đảm bảo sự bền vững.',
+          'mở rộng diện tích ở các khu vực miền núi hiểm trở.',
+          'giảm bớt chi phí đầu tư cho cơ sở hạ tầng kĩ thuật.',
+          'phát huy các phương thức canh tác truyền thống.'
+        ],
+        answer: 0,
+        explanation: 'Nông nghiệp hữu cơ giúp tạo ra nông sản sạch, an toàn, nâng cao chất lượng và giá trị sản phẩm đồng thời bảo vệ hệ sinh thái đất - nước một cách bền vững.'
+      },
+      {
+        id: '14-TH-15', lesson: 14, level: 'Thông hiểu', num: 15,
+        question: 'Đặc điểm nào sau đây giúp hình thức trang trại ở nước ta hiện nay thúc đẩy sản xuất hàng hóa?',
+        options: [
+          'Quy mô sản xuất lớn và ứng dụng công nghệ cao.',
+          'Chỉ tập trung vào việc tự cung tự cấp tại chỗ.',
+          'Sử dụng hoàn toàn nguồn lao động hiện có.',
+          'Hạn chế liên kết với công nghiệp chế biến.'
+        ],
+        answer: 0,
+        explanation: 'Quy mô đất đai, vốn đầu tư lớn cùng việc mạnh dạn áp dụng tiến bộ khoa học - công nghệ giúp trang trại tạo ra lượng nông sản hàng hóa dồi dào, chất lượng ổn định.'
+      },
+      {
+        id: '14-TH-16', lesson: 14, level: 'Thông hiểu', num: 16, media: 'b14_chart_trangtrai',
+        question: 'Nhận xét nào sau đây đúng với biểu đồ số lượng trang trại năm 2024 trên?',
+        options: [
+          'Số lượng trang trại chăn nuôi của Đồng bằng Sông Hồng gấp hơn 7,5 lần số lượng trang trại chăn nuôi của Đồng bằng sông Cửu Long.',
+          'Tổng số trang trại của Đồng bằng sông Cửu Long nhiều hơn Đồng bằng sông Hồng.',
+          'Số trang trại trồng trọt của Đồng bằng sông Hồng nhiều hơn Đồng bằng sông Cửu Long.',
+          'Số trang trại nuôi trồng thủy sản của Đồng bằng sông Cửu Long ít hơn Đồng bằng sông Hồng.'
+        ],
+        answer: 0,
+        explanation: 'Trang trại chăn nuôi ở ĐBSH là 5.471, ở ĐBSCL là 722. Ta có 5471 / 722 ≈ 7,58 lần (gấp hơn 7,5 lần). Tổng số trang trại của ĐBSH là 6.378 > ĐBSCL là 5.185 nên B sai; trồng trọt ĐBSH (232) < ĐBSCL (2597) nên C sai; thủy sản ĐBSCL (1866) > ĐBSH (675) nên D sai.'
+      },
+
+      // --- Phần 3: Vận dụng (16 câu) ---
+      {
+        id: '14-VD-1', lesson: 14, level: 'Vận dụng', num: 1,
+        question: 'Việc thúc đẩy liên kết giữa các vùng chuyên canh với công nghiệp chế biến và chuỗi giá trị toàn cầu ở nước ta hiện nay chủ yếu nhằm',
+        options: [
+          'nâng cao giá trị hàng hóa và phát triển bền vững.',
+          'chấm dứt tình trạng sản xuất quy mô hộ gia đình.',
+          'thay thế hoàn toàn cây lương thực bằng cây công nghiệp.',
+          'thu hút toàn bộ lao động kĩ thuật cao về địa phương.'
+        ],
+        answer: 0,
+        explanation: 'Liên kết vùng nguyên liệu với chế biến sâu và chuỗi giá trị toàn cầu giúp giảm xuất khẩu thô, nâng cao giá trị gia tăng của nông sản và đảm bảo đầu ra ổn định, bền vững.'
+      },
+      {
+        id: '14-VD-2', lesson: 14, level: 'Vận dụng', num: 2,
+        question: 'Việc đẩy mạnh đa dạng hóa nông nghiệp ở nước ta không nhằm mục đích chủ yếu nào sau đây?',
+        options: [
+          'Khai thác hợp lí hơn sự phong phú, đa dạng của tự nhiên.',
+          'Giảm thiểu rủi ro khi thị trường nông sản biến động bất lợi.',
+          'Tập trung phát triển nông sản ở những vùng chuyên canh.',
+          'Sử dụng tốt hơn nguồn lao động, tạo thêm nhiều việc làm.'
+        ],
+        answer: 2,
+        explanation: 'Đa dạng hóa nông nghiệp giúp khai thác sự đa dạng tự nhiên, giảm rủi ro thị trường và tạo thêm việc làm quanh năm; còn "tập trung phát triển một/vài nông sản chủ lực ở vùng chuyên canh" là mục đích của chuyên môn hóa.'
+      },
+      {
+        id: '14-VD-3', lesson: 14, level: 'Vận dụng', num: 3,
+        question: 'Đa dạng hoá nông nghiệp sẽ có tác dụng chủ yếu là',
+        options: [
+          'tạo ra nguồn hàng lớn tập trung cho xuất khẩu.',
+          'giảm bớt độc canh, tạo ra nguồn nguyên liệu lớn.',
+          'giảm thiểu rủi ro trước biến động của thị trường.',
+          'tạo điều kiện cho nông nghiệp hàng hoá phát triển.'
+        ],
+        answer: 2,
+        explanation: 'Khi phát triển đa dạng nhiều loại cây trồng, vật nuôi, nếu một mặt hàng rớt giá hoặc gặp thiên tai/dịch bệnh thì vẫn có nguồn thu từ các sản phẩm khác, giúp giảm thiểu rủi ro thị trường.'
+      },
+      {
+        id: '14-VD-4', lesson: 14, level: 'Vận dụng', num: 4,
+        question: 'Xu hướng nào sau đây làm tăng cường thêm sự phân hóa lãnh thổ nông nghiệp?',
+        options: ['Tăng cường chuyên môn hóa.', 'Liên hiệp nông - lâm.', 'Hợp tác hóa trong sản xuất.', 'Đẩy mạnh đa dạng hóa.'],
+        answer: 0,
+        explanation: 'Tăng cường chuyên môn hóa làm cho mỗi vùng tập trung phát triển những nông sản thế mạnh đặc trưng riêng của mình, từ đó làm rõ nét và tăng cường sự phân hóa lãnh thổ nông nghiệp giữa các vùng.'
+      },
+      {
+        id: '14-VD-5', lesson: 14, level: 'Vận dụng', num: 5,
+        question: 'Đồng bằng sông Cửu Long hình thành nhiều trang trại nuôi trồng thủy sản chủ yếu là do',
+        options: ['được Nhà nước hỗ trợ toàn bộ.', 'mùa khô sông ngòi nhiều nước.', 'tốc độ đô thị hóa và tăng dân số nhanh.', 'diện tích mặt nước, rừng ngập mặn lớn.'],
+        answer: 3,
+        explanation: 'ĐBSCL có hệ thống sông ngòi, kênh rạch dày đặc, diện tích mặt nước ngọt - lợ - mặn và rừng ngập mặn ven biển lớn nhất cả nước, tạo điều kiện tự nhiên thuận lợi cho trang trại thủy sản.'
+      },
+      {
+        id: '14-VD-6', lesson: 14, level: 'Vận dụng', num: 6,
+        question: 'Các sản phẩm chuyên môn hóa nông nghiệp của vùng Đồng bằng sông Cửu Long được hình thành dựa trên những thuận lợi chủ yếu nào sau đây?',
+        options: ['Đất đai, địa hình.', 'Khí hậu, sinh vật.', 'Thị trường, lao động.', 'Công nghiệp, đất.'],
+        answer: 0,
+        explanation: 'Đồng bằng sông Cửu Long có diện tích đồng bằng châu thổ rộng lớn, địa hình bằng phẳng với các nhóm đất phù sa ngọt, đất phèn, đất mặn phân hóa rõ rệt, là cơ sở tự nhiên chủ yếu hình thành các vùng chuyên môn hóa lúa, cây ăn quả và thủy sản.'
+      },
+      {
+        id: '14-VD-7', lesson: 14, level: 'Vận dụng', num: 7,
+        question: 'Nguyên nhân nào sau đây là chủ yếu làm cho sản xuất nông nghiệp hàng hóa của Đồng bằng sông Cửu Long phát triển mạnh?',
+        options: ['Thị trường rộng lớn, giao thông thuận lợi.', 'Giao thông thuận lợi, sản phẩm chất lượng.', 'Thị trường rộng lớn, lao động chất lượng.', 'Sản phẩm chất lượng, lao động đông đảo.'],
+        answer: 0,
+        explanation: 'Nhu cầu thị trường trong nước và xuất khẩu rộng lớn kích thích mở rộng quy mô hàng hóa, kết hợp mạng lưới giao thông thủy - bộ ngày càng hoàn thiện giúp vận chuyển, tiêu thụ nông sản thuận lợi.'
+      },
+      {
+        id: '14-VD-8', lesson: 14, level: 'Vận dụng', num: 8,
+        question: 'Nguyên nhân nào sau đây là chủ yếu làm cho sản xuất nông nghiệp hàng hóa của Đông Nam Bộ phát triển mạnh?',
+        options: ['Thị trường rộng lớn, cơ sở hạ tầng hiện đại.', 'Thị trường rộng lớn, giá nhân công thấp.', 'Giao thông vận tải thuận lợi, sản phẩm chất lượng cao.', 'Giao thông vận tải thuận lợi, quy mô dân số lớn.'],
+        answer: 0,
+        explanation: 'Đông Nam Bộ là vùng kinh tế phát triển năng động nhất cả nước với thị trường tiêu thụ tại chỗ và xuất khẩu rất lớn cùng cơ sở hạ tầng giao thông, thủy lợi, dịch vụ logistics hiện đại.'
+      },
+      {
+        id: '14-VD-9', lesson: 14, level: 'Vận dụng', num: 9,
+        question: 'Những loại hình sản xuất nào sau đây làm cho số lượng trang trại của Đồng bằng sông Hồng nhiều nhất cả nước?',
+        options: ['Nuôi trồng thủy sản, phát triển chăn nuôi.', 'Nuôi trồng thủy sản, lâm nghiệp.', 'Trồng cây hàng năm, trồng cây lâu năm.', 'Trồng cây hàng năm, lâm nghiệp.'],
+        answer: 0,
+        explanation: 'Dựa vào số liệu thực tế (ĐBSH có 5.471 trang trại chăn nuôi và 675 trang trại nuôi trồng thủy sản, chiếm tới 96,4% tổng số trang trại của vùng), hai loại hình này giúp ĐBSH dẫn đầu cả nước về số lượng trang trại.'
+      },
+      {
+        id: '14-VD-10', lesson: 14, level: 'Vận dụng', num: 10,
+        question: 'Việc hình thành các vùng chuyên canh cây công nghiệp gắn với công nghiệp chế biến sẽ có tác động',
+        options: [
+          'tạo thêm nhiều nguồn hàng xuất khẩu có giá trị.',
+          'thực hiện cơ giới hoá, hoá học hoá, thuỷ lợi hoá.',
+          'nâng cao chất lượng và hạ giá thành sản phẩm.',
+          'khai thác tốt hơn tiềm năng về đất đai, khí hậu.'
+        ],
+        answer: 0,
+        explanation: 'Gắn vùng nguyên liệu cây công nghiệp với công nghiệp chế biến giúp chế biến sâu, đa dạng hóa mặt hàng và nâng cao chất lượng, từ đó tạo ra nhiều nguồn hàng xuất khẩu có giá trị kinh tế cao.'
+      },
+      {
+        id: '14-VD-11', lesson: 14, level: 'Vận dụng', num: 11,
+        question: 'Ý nghĩa chiến lược quan trọng nhất của việc hình thành và phát triển các khu nông nghiệp công nghệ cao ở nước ta là',
+        options: [
+          'tạo động lực hiện đại hóa và tái cơ cấu ngành.',
+          'mở rộng tối đa diện tích đất sản xuất ở vùng núi.',
+          'cân bằng mức thu nhập của lao động các vùng.',
+          'thay đổi hệ thống các giống cây trồng hiện có.'
+        ],
+        answer: 0,
+        explanation: 'Khu nông nghiệp công nghệ cao đóng vai trò hạt nhân nghiên cứu và chuyển giao công nghệ, tạo động lực thúc đẩy hiện đại hóa và tái cơ cấu toàn ngành nông nghiệp theo hướng nâng cao giá trị gia tăng.'
+      },
+      {
+        id: '14-VD-12', lesson: 14, level: 'Vận dụng', num: 12,
+        question: 'Khu nông nghiệp công nghệ cao có cơ sở hạ tầng kĩ thuật tương đối hoàn chỉnh nhằm mục đích chủ yếu nào sau đây?',
+        options: ['Thuận lợi cho sản xuất hàng hóa.', 'Thu hút khách du lịch thăm quan.', 'Tạo ra việc làm phi nông nghiệp.', 'Thúc đẩy quá trình đô thị hóa.'],
+        answer: 0,
+        explanation: 'Hạ tầng kĩ thuật đồng bộ (nhà kính, hệ thống tưới tự động, giao thông, điện, logistics) phục vụ trực tiếp cho nghiên cứu và sản xuất nông sản hàng hóa công nghệ cao quy mô lớn, đạt chuẩn.'
+      },
+      {
+        id: '14-VD-13', lesson: 14, level: 'Vận dụng', num: 13,
+        question: 'Đặc điểm nổi bật của khu nông nghiệp công nghệ cao là',
+        options: [
+          'Thực hiện hoạt động ứng dụng công nghệ cao vào nông nghiệp.',
+          'Có diện tích tối thiểu 500 hecta và trải dài trên nhiều tỉnh, thành.',
+          'Được xây dựng ở khu vực gần với các cảng biển và sân bay lớn.',
+          'Tập trung vào các loại cây trồng, vật nuôi có giá trị xuất khẩu cao.'
+        ],
+        answer: 0,
+        explanation: 'Theo quy định, đặc điểm cốt lõi của khu nông nghiệp công nghệ cao là nơi tập trung thực hiện các hoạt động ứng dụng thành tựu nghiên cứu và phát triển công nghệ cao vào lĩnh vực nông nghiệp.'
+      },
+      {
+        id: '14-VD-14', lesson: 14, level: 'Vận dụng', num: 14,
+        question: 'Tính đến năm 2025, nước ta có bao nhiêu khu nông nghiệp công nghệ cao cấp quốc gia?',
+        options: ['1.', '21.', '11.', '31.'],
+        answer: 2,
+        explanation: 'Theo nội dung bài Tổ chức lãnh thổ nông nghiệp (SGK Địa lí 12), tính đến giai đoạn hiện nay/năm 2025 cả nước có 11 khu nông nghiệp công nghệ cao được quy hoạch/thành lập.'
+      },
+      {
+        id: '14-VD-15', lesson: 14, level: 'Vận dụng', num: 15,
+        question: 'Theo quy hoạch đến năm 2030, nước ta có bao nhiêu khu nông nghiệp ứng dụng công nghệ cao?',
+        options: ['12.', '22.', '32.', '42.'],
+        answer: 1,
+        explanation: 'Theo quy hoạch phát triển nông nghiệp ứng dụng công nghệ cao đến năm 2030, cả nước quy hoạch 22 khu nông nghiệp ứng dụng công nghệ cao.'
+      },
+      {
+        id: '14-VD-16', lesson: 14, level: 'Vận dụng', num: 16,
+        question: 'Sự chuyển dịch cơ cấu trang trại theo hướng tăng tỉ trọng chăn nuôi và ứng dụng công nghệ số ở nước ta chủ yếu do tác động của',
+        options: [
+          'đáp ứng nhu cầu thị trường và tăng hiệu quả kinh tế.',
+          'nguồn lao động dồi dào và diện tích đất canh tác mở rộng.',
+          'chính sách hạn chế phát triển trang trại trồng trọt truyền thống.',
+          'điều kiện khí hậu thuận lợi và giảm thiểu hoàn toàn dịch bệnh.'
+        ],
+        answer: 0,
+        explanation: 'Nhu cầu tiêu thụ sản phẩm chăn nuôi chất lượng cao của thị trường ngày càng tăng cùng yêu cầu tối ưu hóa chi phí, kiểm soát dịch bệnh và nâng cao hiệu quả kinh tế thúc đẩy mạnh mẽ xu hướng này.'
+      }
+    ];
+
+    // =========================================================================
+    // 2. QUẢN LÝ TRẠNG THÁI & LƯU TRỮ LOCALSTORAGE
+    // =========================================================================
+    const STORAGE_KEY = 'diali12_pro_state_v1';
+
+    let appState = {
+      darkMode: false,
+      selectedMode: 'practice', // 'practice' | 'exam'
+      masteredIds: [],          // Mảng ID câu đã làm đúng
+      mistakeIds: [],           // Mảng ID câu làm sai (Sổ tay câu sai)
+      currentStreak: 0,         // Chuỗi câu trả lời đúng liên tiếp hiện tại
+      bestStreak: 0,            // Kỷ lục chuỗi đúng liên tiếp cao nhất
+      totalAnswered: 0,
+      totalCorrect: 0,
+      attempts: 0
+    };
+
+    // Trạng thái phiên làm bài hiện tại
+    let currentSession = {
+      config: null,
+      title: '',
+      mode: 'practice',
+      questions: [],
+      currentIndex: 0,
+      userAnswers: {},   // { [index]: optionIndex }
+      flagged: {},       // { [index]: boolean }
+      sessionBestStreak: 0,
+      submitted: false,
+      timerInterval: null,
+      secondsLeft: 0
+    };
+
+    function loadAppState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          appState = { ...appState, ...parsed };
+        }
+      } catch (e) {
+        console.warn('Không thể đọc localStorage:', e);
+      }
+      applyTheme();
+      updateDashboardStats();
+    }
+
+    function saveAppState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.warn('Không thể lưu localStorage:', e);
+      }
+      updateDashboardStats();
+    }
+
+    // =========================================================================
+    // 3. GIAO DIỆN SÁNG/TỐI, THÔNG BÁO TOAST & MODAL
+    // =========================================================================
+    function applyTheme() {
+      const html = document.documentElement;
+      const icon = document.getElementById('theme-icon');
+      if (appState.darkMode) {
+        html.classList.add('dark');
+        icon.className = 'fa-solid fa-sun text-amber-400';
+      } else {
+        html.classList.remove('dark');
+        icon.className = 'fa-solid fa-moon';
+      }
+    }
+
+    function toggleTheme() {
+      appState.darkMode = !appState.darkMode;
+      saveAppState();
+      applyTheme();
+    }
+
+    let toastTimer = null;
+    function showToast(message, type = 'success') {
+      const box = document.getElementById('toast-box');
+      const text = document.getElementById('toast-text');
+      const icon = document.getElementById('toast-icon');
+
+      text.textContent = message;
+      if (type === 'error') {
+        icon.className = 'fa-solid fa-circle-exclamation text-rose-400';
+      } else if (type === 'info') {
+        icon.className = 'fa-solid fa-circle-info text-sky-400';
+      } else {
+        icon.className = 'fa-solid fa-circle-check text-emerald-400';
+      }
+
+      box.classList.remove('opacity-0', 'translate-y-3');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.add('opacity-0', 'translate-y-3');
+      }, 2600);
+    }
+
+    function showCustomModal({ title, message, icon = 'fa-circle-question', iconBg = 'bg-amber-100 text-amber-600', buttons = [] }) {
+      const modal = document.getElementById('custom-modal');
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-message').textContent = message;
+      document.getElementById('modal-icon').className = `fa-solid ${icon}`;
+      document.getElementById('modal-icon-box').className = `w-11 h-11 rounded-2xl ${iconBg} flex items-center justify-center text-lg shrink-0`;
+
+      const actionsEl = document.getElementById('modal-actions');
+      actionsEl.innerHTML = '';
+      buttons.forEach(btn => {
+        const b = document.createElement('button');
+        b.className = btn.className;
+        b.textContent = btn.label;
+        b.onclick = () => {
+          closeCustomModal();
+          if (btn.onClick) btn.onClick();
+        };
+        actionsEl.appendChild(b);
+      });
+
+      modal.classList.remove('hidden');
+    }
+
+    function closeCustomModal() {
+      document.getElementById('custom-modal').classList.add('hidden');
+    }
+
+    function toggleShortcutModal(show) {
+      const el = document.getElementById('shortcut-modal');
+      if (show) el.classList.remove('hidden');
+      else el.classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 4. LOGIC DASHBOARD & CHỌN BÀI
+    // =========================================================================
+    function setSelectedMode(mode) {
+      appState.selectedMode = mode;
+      saveAppState();
+
+      const btnPrac = document.getElementById('mode-btn-practice');
+      const btnExam = document.getElementById('mode-btn-exam');
+      const desc = document.getElementById('mode-desc');
+
+      if (mode === 'practice') {
+        btnPrac.className = 'py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold flex items-center justify-center gap-2 bg-white text-emerald-800 shadow transition';
+        btnExam.className = 'py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold flex items-center justify-center gap-2 text-white/90 hover:text-white transition';
+        desc.innerHTML = '<i class="fa-solid fa-circle-info mr-1"></i> Chọn đáp án xong hiện ngay Đúng/Sai và lời giải chi tiết.';
+      } else {
+        btnExam.className = 'py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold flex items-center justify-center gap-2 bg-white text-emerald-800 shadow transition';
+        btnPrac.className = 'py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold flex items-center justify-center gap-2 text-white/90 hover:text-white transition';
+        desc.innerHTML = '<i class="fa-solid fa-stopwatch mr-1"></i> Bấm giờ làm bài như thi thật, nộp bài mới chấm điểm & hiện lời giải.';
+      }
+    }
+
+    function updateDashboardStats() {
+      const masteredSet = new Set(appState.masteredIds);
+      document.getElementById('stat-mastered').textContent = masteredSet.size;
+
+      const acc = appState.totalAnswered > 0
+        ? Math.round((appState.totalCorrect / appState.totalAnswered) * 100)
+        : 0;
+      document.getElementById('stat-accuracy').textContent = `${acc}%`;
+
+      const mistakeCount = appState.mistakeIds.length;
+      document.getElementById('stat-mistakes').textContent = mistakeCount;
+      document.getElementById('header-mistake-count').textContent = mistakeCount;
+      document.getElementById('card-mistake-badge').textContent = `${mistakeCount} câu`;
+      document.getElementById('stat-attempts').textContent = appState.attempts;
+
+      // Cập nhật hiển thị Chuỗi làm đúng (Streak)
+      const streak = appState.currentStreak || 0;
+      const best = appState.bestStreak || 0;
+      document.getElementById('header-streak-count').textContent = streak;
+      document.getElementById('header-best-streak').textContent = best;
+      document.getElementById('stat-streak').textContent = streak;
+      document.getElementById('stat-best-streak').textContent = best;
+      const quizStreakEl = document.getElementById('quiz-streak-count');
+      if (quizStreakEl) quizStreakEl.textContent = streak;
+
+      // Tiến độ từng bài
+      [12, 13, 14].forEach(lessonNum => {
+        const lessonQs = QUESTIONS.filter(q => q.lesson === lessonNum);
+        const doneCount = lessonQs.filter(q => masteredSet.has(q.id)).length;
+        const pct = Math.round((doneCount / lessonQs.length) * 100);
+        document.getElementById(`prog-text-${lessonNum}`).textContent = `${doneCount}/${lessonQs.length}`;
+        document.getElementById(`prog-bar-${lessonNum}`).style.width = `${pct}%`;
+      });
+    }
+
+    function switchView(viewName) {
+      ['dashboard', 'quiz', 'result'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.add('hidden');
+      });
+      document.getElementById(`view-${viewName}`).classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goHome() {
+      if (!document.getElementById('view-quiz').classList.contains('hidden') && !currentSession.submitted) {
+        confirmExitQuiz();
+        return;
+      }
+      stopTimer();
+      switchView('dashboard');
+    }
+
+    function resetAllProgress() {
+      showCustomModal({
+        title: 'Đặt lại dữ liệu học tập?',
+        message: 'Toàn bộ tiến độ câu đã làm đúng, thống kê độ chính xác và danh sách Sổ tay câu sai sẽ được xóa về 0.',
+        icon: 'fa-trash-can',
+        iconBg: 'bg-rose-100 text-rose-600',
+        buttons: [
+          {
+            label: 'Hủy',
+            className: 'px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-sm'
+          },
+          {
+            label: 'Xóa dữ liệu',
+            className: 'px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm',
+            onClick: () => {
+              appState.masteredIds = [];
+              appState.mistakeIds = [];
+              appState.currentStreak = 0;
+              appState.bestStreak = 0;
+              appState.totalAnswered = 0;
+              appState.totalCorrect = 0;
+              appState.attempts = 0;
+              saveAppState();
+              showToast('Đã đặt lại toàn bộ dữ liệu học tập!');
+            }
+          }
+        ]
+      });
+    }
+
+    // =========================================================================
+    // XUẤT FILE WEB ĐỘC LẬP (.HTML) KHÔNG DÍNH TỚI GEMINI
+    // =========================================================================
+    function exportStandaloneHTML() {
+      try {
+        // Clone toàn bộ tài liệu hiện tại và làm sạch trạng thái động để khi mở file mới luôn bắt đầu sạch sẽ ở Trang chủ
+        const docClone = document.documentElement.cloneNode(true);
+
+        // Đảm bảo Dashboard hiển thị, Quiz & Result & Modal ẩn khi mở file mới
+        const dashEl = docClone.querySelector('#view-dashboard');
+        const quizEl = docClone.querySelector('#view-quiz');
+        const resEl = docClone.querySelector('#view-result');
+        const modalEl = docClone.querySelector('#custom-modal');
+        const shortModalEl = docClone.querySelector('#shortcut-modal');
+
+        if (dashEl) dashEl.classList.remove('hidden');
+        if (quizEl) quizEl.classList.add('hidden');
+        if (resEl) resEl.classList.add('hidden');
+        if (modalEl) modalEl.classList.add('hidden');
+        if (shortModalEl) shortModalEl.classList.add('hidden');
+
+        const fullHtml = '<!DOCTYPE html>\n' + docClone.outerHTML;
+        const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'DiaLi12_Pro_TracNghiem.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+
+        showToast('Đã tải xuống file DiaLi12_Pro_TracNghiem.html độc lập!');
+      } catch (err) {
+        showToast('Không thể tạo file tải xuống: ' + err.message, 'error');
+      }
+    }
+
+    function updateTimerDisplay() {
+      const m = Math.floor(Math.max(0, currentSession.secondsLeft) / 60);
+      const s = Math.max(0, currentSession.secondsLeft) % 60;
+      const textEl = document.getElementById('exam-timer-text');
+      const boxEl = document.getElementById('exam-timer-box');
+      textEl.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+
+      if (currentSession.secondsLeft <= 60) {
+        boxEl.className = 'flex items-center gap-2 px-3.5 py-2 rounded-xl bg-rose-100 dark:bg-rose-950 border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300 font-mono font-bold text-sm animate-pulse';
+      }
+    }
+
+    // =========================================================================
+    // 7. HIỂN THỊ BẢNG SỐ LIỆU & BIỂU ĐỒ TRỰC QUAN
+    // =========================================================================
+    function renderMediaHTML(mediaKey) {
+      if (!mediaKey || !TABLES_AND_CHARTS[mediaKey]) return '';
+      const item = TABLES_AND_CHARTS[mediaKey];
+
+      if (item.type === 'table') {
+        const ths = item.headers.map((h, idx) =>
+          `<th class="px-3 py-2.5 ${idx === 0 ? 'text-left' : 'text-center'} font-bold text-slate-800 dark:text-slate-100 bg-emerald-50/90 dark:bg-emerald-950/60 border-b border-slate-200 dark:border-slate-700">${h}</th>`
+        ).join('');
+
+        const trs = item.rows.map(row => {
+          const tds = row.map((cell, idx) =>
+            `<td class="px-3 py-2 ${idx === 0 ? 'text-left font-semibold text-slate-800 dark:text-slate-200' : 'text-center font-mono text-slate-700 dark:text-slate-300'} border-b border-slate-100 dark:border-slate-800">${cell}</td>`
+          ).join('');
+          return `<tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40">${tds}</tr>`;
+        }).join('');
+
+        return `
+          <div class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/30 p-4 space-y-2.5">
+            <div class="text-center">
+              <p class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white uppercase">${item.title}</p>
+              ${item.unit ? `<p class="text-xs italic text-slate-500 dark:text-slate-400 text-right mt-0.5">(${item.unit})</p>` : ''}
+            </div>
+            <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900">
+              <table class="w-full text-xs sm:text-sm border-collapse">
+                <thead><tr>${ths}</tr></thead>
+                <tbody>${trs}</tbody>
+              </table>
+            </div>
+            <p class="text-[11px] italic text-slate-500 dark:text-slate-400 text-right">(${item.source})</p>
+          </div>
+        `;
+      }
+
+      // Biểu đồ cột chồng Câu 25 Bài 13
+      if (item.type === 'stacked_bar') {
+        const maxVal = 350;
+        const bars = item.data.map(d => {
+          const hProd = (d.prod / maxVal) * 180;
+          const hOther = (d.other / maxVal) * 180;
+          return `
+            <div class="flex flex-col items-center flex-1">
+              <span class="text-[11px] font-bold text-slate-700 dark:text-slate-200 mb-1">${String(d.total).replace('.', ',')}</span>
+              <div class="w-11 sm:w-14 flex flex-col justify-end rounded-t-md overflow-hidden shadow-sm border border-slate-300 dark:border-slate-600" style="height: ${hProd + hOther}px">
+                <div style="height: ${hOther}px" class="bg-slate-700 dark:bg-slate-400 text-white dark:text-slate-900 text-[9px] font-bold flex items-center justify-center leading-none">
+                  ${String(d.other).replace('.', ',')}
+                </div>
+                <div style="height: ${hProd}px" class="bg-emerald-500/80 dark:bg-emerald-500 text-white text-[11px] font-bold flex items-center justify-center">
+                  ${String(d.prod).replace('.', ',')}
+                </div>
+              </div>
+              <span class="text-xs font-bold text-slate-700 dark:text-slate-300 mt-2">${d.year}</span>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/30 p-4 space-y-3">
+            <div class="flex justify-between items-center text-xs text-slate-500 dark:text-slate-400">
+              <span>${item.unit}</span>
+              <div class="flex items-center gap-3">
+                <span class="flex items-center gap-1.5"><i class="w-3 h-3 rounded-sm bg-emerald-500 inline-block"></i> Rừng sản xuất</span>
+                <span class="flex items-center gap-1.5"><i class="w-3 h-3 rounded-sm bg-slate-700 dark:bg-slate-400 inline-block"></i> Rừng khác</span>
+              </div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-xl p-4 border border-slate-200 dark:border-slate-700">
+              <div class="h-52 flex items-end justify-around gap-2 border-b-2 border-slate-300 dark:border-slate-600 pb-1 px-2">
+                ${bars}
+              </div>
+            </div>
+            <div class="text-center">
+              <p class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">${item.title}</p>
+              <p class="text-[11px] italic text-slate-500 dark:text-slate-400">(${item.source})</p>
+            </div>
+          </div>
+        `;
+      }
+
+      // Biểu đồ miền Câu 26 Bài 13
+      if (item.type === 'area_100') {
+        // Vẽ bằng SVG trực quan chuẩn xác
+        const xs = [40, 140, 240, 340];
+        const yBottom = 170;
+        const height = 140; // 100% = 140px
+        const ptsExploit = item.data.map((d, i) => `${xs[i]},${yBottom - (d.exploit / 100) * height}`).join(' ');
+        const polyExploit = `40,${yBottom} ${ptsExploit} 340,${yBottom}`;
+
+        const labels = item.data.map((d, i) => {
+          const yExp = yBottom - ((d.exploit / 2) / 100) * height;
+          const yAqua = yBottom - ((d.exploit + d.aqua / 2) / 100) * height;
+          return `
+            <text x="${xs[i]}" y="${yAqua}" text-anchor="middle" class="fill-slate-800 dark:fill-slate-100 text-[11px] font-bold">${String(d.aqua).replace('.', ',')}</text>
+            <text x="${xs[i]}" y="${yExp}" text-anchor="middle" class="fill-white text-[11px] font-bold">${String(d.exploit).replace('.', ',')}</text>
+            <text x="${xs[i]}" y="188" text-anchor="middle" class="fill-slate-600 dark:fill-slate-300 text-[11px] font-bold">${d.year}</text>
+          `;
+        }).join('');
+
+        return `
+          <div class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/30 p-4 space-y-3">
+            <div class="flex justify-between items-center text-xs text-slate-500 dark:text-slate-400">
+              <span>${item.unit}</span>
+              <div class="flex items-center gap-4">
+                <span class="flex items-center gap-1.5"><i class="w-3 h-3 rounded-sm bg-teal-600 inline-block"></i> Khai thác</span>
+                <span class="flex items-center gap-1.5"><i class="w-3 h-3 rounded-sm bg-sky-200 dark:bg-sky-800 inline-block"></i> Nuôi trồng</span>
+              </div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-xl p-3 border border-slate-200 dark:border-slate-700 flex justify-center">
+              <svg viewBox="0 0 380 200" class="w-full max-w-md h-auto">
+                <!-- Nền 100% (Nuôi trồng) -->
+                <rect x="40" y="30" width="300" height="140" class="fill-sky-100 dark:fill-sky-900/60" stroke="#94a3b8" stroke-width="1"/>
+                <!-- Miền Khai thác -->
+                <polygon points="${polyExploit}" class="fill-teal-600" stroke="#0f766e" stroke-width="1.5"/>
+                <!-- Trục % -->
+                <text x="32" y="34" text-anchor="end" class="fill-slate-500 text-[10px]">100</text>
+                <text x="32" y="103" text-anchor="end" class="fill-slate-500 text-[10px]">50</text>
+                <text x="32" y="173" text-anchor="end" class="fill-slate-500 text-[10px]">0</text>
+                ${labels}
+              </svg>
+            </div>
+            <div class="text-center">
+              <p class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">${item.title}</p>
+              <p class="text-[11px] italic text-slate-500 dark:text-slate-400">(${item.source})</p>
+            </div>
+          </div>
+        `;
+      }
+
+      // Biểu đồ cột ghép Câu 16 Thông hiểu Bài 14
+      if (item.type === 'grouped_bar_farm') {
+        const maxVal = 6000;
+        const groups = item.regions.map(r => {
+          const hCrop = Math.max(8, (r.crop / maxVal) * 165);
+          const hLive = Math.max(8, (r.livestock / maxVal) * 165);
+          const hAqua = Math.max(8, (r.aqua / maxVal) * 165);
+          return `
+            <div class="flex flex-col items-center flex-1">
+              <div class="flex items-end gap-1.5 sm:gap-2.5 h-48">
+                <div class="flex flex-col items-center">
+                  <span class="text-[10px] font-bold text-slate-700 dark:text-slate-200 mb-1">${r.crop}</span>
+                  <div style="height: ${hCrop}px" class="w-7 sm:w-9 bg-slate-700 dark:bg-slate-400 rounded-t"></div>
+                </div>
+                <div class="flex flex-col items-center">
+                  <span class="text-[10px] font-bold text-slate-700 dark:text-slate-200 mb-1">${r.livestock}</span>
+                  <div style="height: ${hLive}px" class="w-7 sm:w-9 bg-emerald-500 rounded-t"></div>
+                </div>
+                <div class="flex flex-col items-center">
+                  <span class="text-[10px] font-bold text-slate-700 dark:text-slate-200 mb-1">${r.aqua}</span>
+                  <div style="height: ${hAqua}px" class="w-7 sm:w-9 bg-sky-400 rounded-t"></div>
+                </div>
+              </div>
+              <span class="text-xs font-bold text-slate-800 dark:text-slate-200 mt-2 text-center">${r.name}</span>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/30 p-4 space-y-3">
+            <div class="flex flex-wrap justify-between items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+              <span>${item.unit}</span>
+              <div class="flex flex-wrap items-center gap-3">
+                <span class="flex items-center gap-1"><i class="w-3 h-3 rounded-sm bg-slate-700 dark:bg-slate-400 inline-block"></i> Trồng trọt</span>
+                <span class="flex items-center gap-1"><i class="w-3 h-3 rounded-sm bg-emerald-500 inline-block"></i> Chăn nuôi</span>
+                <span class="flex items-center gap-1"><i class="w-3 h-3 rounded-sm bg-sky-400 inline-block"></i> Nuôi trồng thủy sản</span>
+              </div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-xl p-4 border border-slate-200 dark:border-slate-700">
+              <div class="flex items-end justify-around gap-4 border-b-2 border-slate-300 dark:border-slate-600 pb-1">
+                ${groups}
+              </div>
+            </div>
+            <div class="text-center">
+              <p class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">${item.title}</p>
+              <p class="text-[11px] italic text-slate-500 dark:text-slate-400">(${item.source})</p>
+            </div>
+          </div>
+        `;
+      }
+
+      return '';
+    }
+
+    // =========================================================================
+    // 8. HIỂN THỊ & TƯƠNG TÁC CÂU HỎI
+    // =========================================================================
+    function renderCurrentQuestion() {
+      const idx = currentSession.currentIndex;
+      const q = currentSession.questions[idx];
+      const total = currentSession.questions.length;
+      const userChoice = currentSession.userAnswers[idx];
+      const hasAnswered = userChoice !== undefined;
+      const isPractice = currentSession.mode === 'practice';
+
+      // Hiệu ứng card
+      const card = document.getElementById('question-card');
+      card.classList.remove('animate-card');
+      void card.offsetWidth;
+      card.classList.add('animate-card');
+
+      // Số câu & tags
+      document.getElementById('q-number-badge').textContent = `Câu ${idx + 1} / ${total}`;
+      document.getElementById('q-lesson-tag').textContent = `Bài ${q.lesson} (Câu ${q.num} gốc)`;
+
+      const levelTag = document.getElementById('q-level-tag');
+      if (q.level) {
+        levelTag.textContent = q.level;
+        levelTag.classList.remove('hidden');
+      } else {
+        levelTag.classList.add('hidden');
+      }
+
+      // Nút cắm cờ
+      const flagBtn = document.getElementById('btn-flag-question');
+      if (currentSession.flagged[idx]) {
+        flagBtn.className = 'px-3 py-1.5 rounded-xl border border-amber-400 bg-amber-50 dark:bg-amber-950/60 text-xs font-bold text-amber-600 dark:text-amber-300 transition flex items-center gap-1.5';
+        flagBtn.innerHTML = '<i class="fa-solid fa-flag"></i><span>Đã cắm cờ</span>';
+      } else {
+        flagBtn.className = 'px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-amber-50 hover:text-amber-600 hover:border-amber-300 dark:hover:bg-amber-950/40 transition flex items-center gap-1.5';
+        flagBtn.innerHTML = '<i class="fa-regular fa-flag"></i><span>Đánh dấu xem lại</span>';
+      }
+
+      // Bảng số liệu / Biểu đồ
+      const mediaContainer = document.getElementById('q-media-container');
+      if (q.media) {
+        mediaContainer.innerHTML = renderMediaHTML(q.media);
+        mediaContainer.classList.remove('hidden');
+      } else {
+        mediaContainer.innerHTML = '';
+        mediaContainer.classList.add('hidden');
+      }
+
+      // Nội dung câu hỏi
+      document.getElementById('q-text').textContent = q.question;
+
+      // Render 4 phương án A, B, C, D
+      const letters = ['A', 'B', 'C', 'D'];
+      const optionsEl = document.getElementById('q-options');
+      optionsEl.innerHTML = '';
+
+      q.options.forEach((optText, optIdx) => {
+        const btn = document.createElement('button');
+        const isSelected = userChoice === optIdx;
+        const isCorrect = q.answer === optIdx;
+
+        let containerClass = 'w-full text-left p-4 rounded-2xl border-2 transition-all flex items-center gap-3.5 group ';
+        let badgeClass = 'w-9 h-9 rounded-xl font-extrabold text-sm flex items-center justify-center shrink-0 transition-colors ';
+        let statusIcon = '';
+
+        if (isPractice && hasAnswered) {
+          // Chế độ Luyện tập đã chọn -> khóa chọn lại & tô màu đúng/sai
+          btn.disabled = true;
+          if (isCorrect) {
+            containerClass += 'border-emerald-500 bg-emerald-50/80 dark:bg-emerald-950/50 text-emerald-950 dark:text-emerald-100';
+            badgeClass += 'bg-emerald-600 text-white';
+            statusIcon = '<i class="fa-solid fa-circle-check text-emerald-600 dark:text-emerald-400 text-lg ml-auto"></i>';
+          } else if (isSelected && !isCorrect) {
+            containerClass += 'border-rose-500 bg-rose-50/80 dark:bg-rose-950/50 text-rose-950 dark:text-rose-100';
+            badgeClass += 'bg-rose-600 text-white';
+            statusIcon = '<i class="fa-solid fa-circle-xmark text-rose-600 dark:text-rose-400 text-lg ml-auto"></i>';
+          } else {
+            containerClass += 'border-slate-200/70 dark:border-slate-800 opacity-60';
+            badgeClass += 'bg-slate-100 dark:bg-slate-800 text-slate-500';
+          }
+        } else {
+          // Chế độ Thi thử hoặc chưa chọn ở Luyện tập
+          if (isSelected) {
+            containerClass += 'border-emerald-500 bg-emerald-50/60 dark:bg-emerald-950/40 text-slate-900 dark:text-white shadow-sm';
+            badgeClass += 'bg-emerald-600 text-white';
+          } else {
+            containerClass += 'border-slate-200 dark:border-slate-800 hover:border-emerald-400 dark:hover:border-emerald-600 hover:bg-slate-50 dark:hover:bg-slate-800/50 text-slate-800 dark:text-slate-200';
+            badgeClass += 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 group-hover:bg-emerald-100 group-hover:text-emerald-700 dark:group-hover:bg-emerald-900/60 dark:group-hover:text-emerald-300';
+          }
+        }
+
+        btn.className = containerClass;
+        btn.innerHTML = `
+          <span class="${badgeClass}">${letters[optIdx]}</span>
+          <span class="text-sm sm:text-base font-medium leading-snug">${optText}</span>
+          ${statusIcon}
+        `;
+        btn.onclick = () => selectOption(optIdx);
+        optionsEl.appendChild(btn);
+      });
+
+      // Khung giải thích (chỉ hiện ngay trong chế độ Luyện tập khi đã chọn)
+      const expBox = document.getElementById('q-explanation-box');
+      if (isPractice && hasAnswered) {
+        const isRight = userChoice === q.answer;
+        expBox.classList.remove('hidden');
+        expBox.className = `rounded-2xl p-4 sm:p-5 border space-y-2 ${
+          isRight
+            ? 'bg-emerald-50/70 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800/70'
+            : 'bg-rose-50/70 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800/70'
+        }`;
+        expBox.innerHTML = `
+          <div class="flex items-center gap-2 font-bold text-sm ${isRight ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300'}">
+            <i class="fa-solid ${isRight ? 'fa-circle-check' : 'fa-circle-xmark'}"></i>
+            <span>${isRight ? 'Chính xác! Bạn chọn rất chuẩn.' : `Chưa chính xác! Đáp án đúng là ${letters[q.answer]}.`}</span>
+          </div>
+          <p class="text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
+            <strong class="text-slate-900 dark:text-white">Giải thích:</strong> ${q.explanation}
+          </p>
+        `;
+      } else {
+        expBox.classList.add('hidden');
+      }
+
+      // Cập nhật thanh tiến trình & nút Trước/Sau
+      const answeredCount = Object.keys(currentSession.userAnswers).length;
+      document.getElementById('quiz-answered-count').textContent = answeredCount;
+      document.getElementById('quiz-progress-bar').style.width = `${Math.max(4, ((idx + 1) / total) * 100)}%`;
+
+      document.getElementById('btn-prev-q').disabled = idx === 0;
+      const nextBtnText = document.getElementById('btn-next-text');
+      if (idx === total - 1) {
+        nextBtnText.textContent = 'Hoàn thành & Nộp bài';
+      } else {
+        nextBtnText.textContent = 'Câu tiếp theo';
+      }
+
+      renderPaletteGrid();
+    }
+
+    function selectOption(optIdx) {
+      const idx = currentSession.currentIndex;
+      const q = currentSession.questions[idx];
+
+      // Trong chế độ Luyện tập, nếu đã chọn rồi thì không cho đổi đáp án
+      if (currentSession.mode === 'practice' && currentSession.userAnswers[idx] !== undefined) {
+        return;
+      }
+
+      currentSession.userAnswers[idx] = optIdx;
+
+      // Nếu là chế độ Luyện tập, cập nhật thống kê & Sổ tay câu sai ngay lập tức
+      if (currentSession.mode === 'practice') {
+        recordQuestionResult(q, optIdx === q.answer);
+      }
+
+      renderCurrentQuestion();
+    }
+
+    function recordQuestionResult(q, isCorrect) {
+      appState.totalAnswered += 1;
+      if (isCorrect) {
+        appState.totalCorrect += 1;
+        appState.currentStreak = (appState.currentStreak || 0) + 1;
+        if (appState.currentStreak > (appState.bestStreak || 0)) {
+          appState.bestStreak = appState.currentStreak;
+        }
+        if (appState.currentStreak > (currentSession.sessionBestStreak || 0)) {
+          currentSession.sessionBestStreak = appState.currentStreak;
+        }
+        if (!appState.masteredIds.includes(q.id)) {
+          appState.masteredIds.push(q.id);
+        }
+        // Nếu làm đúng câu từng sai, xóa khỏi Sổ tay câu sai
+        appState.mistakeIds = appState.mistakeIds.filter(id => id !== q.id);
+      } else {
+        appState.currentStreak = 0;
+        if (!appState.mistakeIds.includes(q.id)) {
+          appState.mistakeIds.push(q.id);
+        }
+      }
+      saveAppState();
+    }
+
+    function prevQuestion() {
+      if (currentSession.currentIndex > 0) {
+        currentSession.currentIndex--;
+        renderCurrentQuestion();
+      }
+    }
+
+    function nextQuestion() {
+      if (currentSession.currentIndex < currentSession.questions.length - 1) {
+        currentSession.currentIndex++;
+        renderCurrentQuestion();
+      } else {
+        openSubmitConfirm();
+      }
+    }
+
+    function jumpToQuestion(idx) {
+      currentSession.currentIndex = idx;
+      renderCurrentQuestion();
+      // Đóng bảng điều hướng trên mobile nếu đang mở
+      const sidebar = document.getElementById('palette-sidebar');
+      if (window.innerWidth < 1024 && !sidebar.classList.contains('hidden')) {
+        toggleMobilePalette();
+      }
+    }
+
+    function toggleFlagCurrent() {
+      const idx = currentSession.currentIndex;
+      currentSession.flagged[idx] = !currentSession.flagged[idx];
+      renderCurrentQuestion();
+    }
+
+    // =========================================================================
+    // 9. BẢNG ĐIỀU HƯỚNG CÂU HỎI (QUESTION PALETTE)
+    // =========================================================================
+    function renderPaletteLegend() {
+      const legend = document.getElementById('palette-legend');
+      if (currentSession.mode === 'practice') {
+        legend.innerHTML = `
+          <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span> Làm đúng</div>
+          <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-rose-500 inline-block"></span> Làm sai</div>
+          <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-400 inline-block"></span> Cắm cờ</div>
+          <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-200 dark:bg-slate-700 inline-block"></span> Chưa làm</div>
+        `;
+      } else {
+        legend.innerHTML = `
+          <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-600 inline-block"></span> Đã chọn</div>
+          <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-400 inline-block"></span> Cắm cờ</div>
+          <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded border-2 border-emerald-500 inline-block"></span> Đang xem</div>
+          <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-200 dark:bg-slate-700 inline-block"></span> Chưa làm</div>
+        `;
+      }
+    }
+
+    function renderPaletteGrid() {
+      const grid = document.getElementById('palette-grid');
+      grid.innerHTML = '';
+
+      currentSession.questions.forEach((q, i) => {
+        const btn = document.createElement('button');
+        const isCurrent = i === currentSession.currentIndex;
+        const choice = currentSession.userAnswers[i];
+        const hasAnswered = choice !== undefined;
+        const isFlagged = currentSession.flagged[i];
+
+        let cls = 'relative h-10 rounded-xl font-bold text-xs flex items-center justify-center transition ';
+
+        if (currentSession.mode === 'practice' && hasAnswered) {
+          if (choice === q.answer) {
+            cls += 'bg-emerald-500 text-white ';
+          } else {
+            cls += 'bg-rose-500 text-white ';
+          }
+        } else if (hasAnswered) {
+          cls += 'bg-emerald-600 text-white ';
+        } else {
+          cls += 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 ';
+        }
+
+        if (isCurrent) {
+          cls += 'ring-2 ring-offset-2 ring-emerald-500 dark:ring-offset-slate-900 scale-105 ';
+        }
+
+        btn.className = cls;
+        btn.textContent = i + 1;
+        if (isFlagged) {
+          btn.innerHTML += '<span class="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-amber-400 border-2 border-white dark:border-slate-900"></span>';
+        }
+        btn.onclick = () => jumpToQuestion(i);
+        grid.appendChild(btn);
+      });
+    }
+
+    function toggleMobilePalette() {
+      const sidebar = document.getElementById('palette-sidebar');
+      if (sidebar.classList.contains('hidden')) {
+        sidebar.classList.remove('hidden');
+        sidebar.classList.add('fixed', 'inset-x-4', 'bottom-4', 'z-50', 'shadow-2xl');
+      } else {
+        sidebar.classList.add('hidden');
+        sidebar.classList.remove('fixed', 'inset-x-4', 'bottom-4', 'z-50', 'shadow-2xl');
+      }
+    }
+
+    // =========================================================================
+    // 10. NỘP BÀI, CHẤM ĐIỂM & XEM LẠI CHI TIẾT
+    // =========================================================================
+    function shuffleQuestions(items) {
+      const shuffled = [...items];
+      for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+      return shuffled;
+    }
+
+    function stopTimer() {
+      if (currentSession.timerInterval) {
+        clearInterval(currentSession.timerInterval);
+        currentSession.timerInterval = null;
+      }
+    }
+
+    function startTimer() {
+      stopTimer();
+      if (currentSession.mode !== 'exam') return;
+      updateTimerDisplay();
+      currentSession.timerInterval = setInterval(() => {
+        currentSession.secondsLeft--;
+        updateTimerDisplay();
+        if (currentSession.secondsLeft <= 0) {
+          stopTimer();
+          finalizeQuiz();
+        }
+      }, 1000);
+    }
+
+    function startQuiz(config) {
+      let selectedQuestions = [];
+      let title = '';
+
+      if (config.type === 'lesson') {
+        selectedQuestions = QUESTIONS.filter(q => q.lesson === config.lesson);
+        title = `Bài ${config.lesson}`;
+      } else if (config.type === 'lesson14_level') {
+        selectedQuestions = QUESTIONS.filter(q => q.lesson === 14 && q.level === config.level);
+        title = `Bài 14 - ${config.level}`;
+      } else if (config.type === 'random20') {
+        selectedQuestions = shuffleQuestions(QUESTIONS).slice(0, 20);
+        title = 'Đề tổng hợp 20 câu';
+      } else if (config.type === 'all') {
+        selectedQuestions = [...QUESTIONS];
+        title = 'Tổng ôn 103 câu';
+      } else if (config.type === 'mistake') {
+        selectedQuestions = QUESTIONS.filter(q => appState.mistakeIds.includes(q.id));
+        title = 'Sổ tay câu sai';
+      } else if (config.type === 'custom_list') {
+        selectedQuestions = [...config.questions];
+        title = config.title || 'Luyện câu sai';
+      }
+
+      if (selectedQuestions.length === 0) {
+        showToast('Không có câu hỏi nào trong danh sách này!', 'info');
+        return;
+      }
+
+      currentSession = {
+        config,
+        title,
+        mode: appState.selectedMode,
+        questions: selectedQuestions,
+        currentIndex: 0,
+        userAnswers: {},
+        flagged: {},
+        sessionBestStreak: 0,
+        submitted: false,
+        timerInterval: null,
+        secondsLeft: selectedQuestions.length * 45
+      };
+
+      document.getElementById('quiz-title').textContent = title;
+      document.getElementById('quiz-total-count').textContent = selectedQuestions.length;
+      document.getElementById('quiz-answered-count').textContent = '0';
+      document.getElementById('quiz-streak-count').textContent = appState.currentStreak || 0;
+
+      const modeBadge = document.getElementById('quiz-mode-badge');
+      const timerBox = document.getElementById('exam-timer-box');
+      if (currentSession.mode === 'exam') {
+        modeBadge.textContent = 'Thi thử';
+        modeBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300';
+        timerBox.classList.remove('hidden');
+        timerBox.classList.add('flex');
+      } else {
+        modeBadge.textContent = 'Luyện tập';
+        modeBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300';
+        timerBox.classList.add('hidden');
+        timerBox.classList.remove('flex');
+      }
+
+      renderPaletteLegend();
+      renderCurrentQuestion();
+      switchView('quiz');
+      startTimer();
+    }
+
+    function startMistakeQuiz() {
+      if (appState.mistakeIds.length === 0) {
+        showToast('Hiện chưa có câu sai nào cần ôn lại!', 'info');
+        return;
+      }
+      startQuiz({ type: 'mistake' });
+    }
+
+    function openSubmitConfirm() {
+      const unanswered = currentSession.questions.length - Object.keys(currentSession.userAnswers).length;
+      showCustomModal({
+        title: 'Nộp bài ngay?',
+        message: unanswered > 0
+          ? `Bạn còn ${unanswered} câu chưa trả lời. Sau khi nộp, kết quả và lời giải sẽ được hiển thị.`
+          : 'Bạn đã trả lời hết các câu. Xác nhận nộp bài để xem kết quả.',
+        icon: 'fa-paper-plane',
+        iconBg: 'bg-emerald-100 text-emerald-600',
+        buttons: [
+          {
+            label: 'Làm tiếp',
+            className: 'px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-sm'
+          },
+          {
+            label: 'Nộp bài',
+            className: 'px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm',
+            onClick: finalizeQuiz
+          }
+        ]
+      });
+    }
+
+    function confirmExitQuiz() {
+      showCustomModal({
+        title: 'Thoát khỏi bài làm hiện tại?',
+        message: 'Nếu quay về trang chủ ngay bây giờ, kết quả phiên làm bài đang dở sẽ không được tổng kết.',
+        icon: 'fa-door-open',
+        iconBg: 'bg-amber-100 text-amber-600',
+        buttons: [
+          {
+            label: 'Tiếp tục làm bài',
+            className: 'px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-sm'
+          },
+          {
+            label: 'Về trang chủ',
+            className: 'px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm',
+            onClick: () => {
+              stopTimer();
+              currentSession.submitted = true;
+              switchView('dashboard');
+            }
+          }
+        ]
+      });
+    }
+
+    function finalizeQuiz() {
+      stopTimer();
+      currentSession.submitted = true;
+      appState.attempts += 1;
+
+      let correctCount = 0;
+      let examRunningStreak = 0;
+      const total = currentSession.questions.length;
+      const wrongQuestionNumbers = [];
+
+      currentSession.questions.forEach((q, idx) => {
+        const choice = currentSession.userAnswers[idx];
+        const isCorrect = choice === q.answer;
+        if (isCorrect) {
+          correctCount++;
+          examRunningStreak++;
+          if (examRunningStreak > currentSession.sessionBestStreak) {
+            currentSession.sessionBestStreak = examRunningStreak;
+          }
+        } else {
+          examRunningStreak = 0;
+          wrongQuestionNumbers.push(`Câu ${idx + 1}`);
+          if (!appState.mistakeIds.includes(q.id)) {
+            appState.mistakeIds.push(q.id);
+          }
+        }
+
+        if (currentSession.mode === 'exam' && choice !== undefined) {
+          recordQuestionResult(q, isCorrect);
+        }
+      });
+
+      saveAppState();
+
+      const wrongCount = total - correctCount;
+      const percent = Math.round((correctCount / total) * 100);
+      const score10 = ((correctCount / total) * 10).toFixed(2).replace(/\.00$/, '');
+
+      document.getElementById('res-score').textContent = score10;
+      document.getElementById('res-correct').textContent = correctCount;
+      document.getElementById('res-wrong').textContent = wrongCount;
+      document.getElementById('res-session-streak').textContent = currentSession.sessionBestStreak;
+      document.getElementById('res-percent').textContent = `${percent}%`;
+
+      const wrongSummaryBox = document.getElementById('res-wrong-summary-box');
+      const wrongListTags = document.getElementById('res-wrong-list-tags');
+      if (wrongCount > 0) {
+        wrongSummaryBox.classList.remove('hidden');
+        wrongListTags.textContent = wrongQuestionNumbers.join(', ');
+      } else {
+        wrongSummaryBox.classList.add('hidden');
+      }
+
+      const rankBadge = document.getElementById('res-rank-badge');
+      if (percent >= 90) {
+        rankBadge.textContent = 'Xuất sắc! Nắm chắc kiến thức';
+        rankBadge.className = 'mt-3 px-4 py-1.5 rounded-full text-xs font-bold bg-emerald-600 text-white shadow-sm';
+      } else if (percent >= 70) {
+        rankBadge.textContent = 'Khá tốt! Cố gắng thêm chút nữa';
+        rankBadge.className = 'mt-3 px-4 py-1.5 rounded-full text-xs font-bold bg-teal-600 text-white shadow-sm';
+      } else if (percent >= 50) {
+        rankBadge.textContent = 'Đạt yêu cầu! Cần ôn lại câu sai';
+        rankBadge.className = 'mt-3 px-4 py-1.5 rounded-full text-xs font-bold bg-amber-500 text-white shadow-sm';
+      } else {
+        rankBadge.textContent = 'Cần ôn tập kỹ lý thuyết & bảng số liệu';
+        rankBadge.className = 'mt-3 px-4 py-1.5 rounded-full text-xs font-bold bg-rose-600 text-white shadow-sm';
+      }
+
+      const retryWrongBtn = document.getElementById('btn-retry-wrong');
+      document.getElementById('btn-retry-wrong-count').textContent = wrongCount;
+      if (wrongCount === 0) {
+        retryWrongBtn.classList.add('hidden');
+      } else {
+        retryWrongBtn.classList.remove('hidden');
+      }
+
+      filterReview('all');
+      switchView('result');
+    }
+
+    function filterReview(filterType) {
+      ['all', 'correct', 'wrong'].forEach(f => {
+        const btn = document.getElementById(`rev-filter-${f}`);
+        if (f === filterType) {
+          btn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm transition';
+        } else {
+          btn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 transition';
+        }
+      });
+
+      const listEl = document.getElementById('review-list');
+      listEl.innerHTML = '';
+      const letters = ['A', 'B', 'C', 'D'];
+
+      let displayed = 0;
+      currentSession.questions.forEach((q, idx) => {
+        const choice = currentSession.userAnswers[idx];
+        const isCorrect = choice === q.answer;
+
+        if (filterType === 'correct' && !isCorrect) return;
+        if (filterType === 'wrong' && isCorrect) return;
+        displayed++;
+
+        const card = document.createElement('div');
+        card.className = `bg-white dark:bg-slate-900 rounded-2xl border p-5 space-y-3.5 shadow-sm ${
+          isCorrect
+            ? 'border-emerald-200 dark:border-emerald-900/60'
+            : 'border-rose-200 dark:border-rose-900/60'
+        }`;
+
+        const optionsHtml = q.options.map((opt, oIdx) => {
+          const isAns = oIdx === q.answer;
+          const isUser = oIdx === choice;
+          let rowCls = 'px-3.5 py-2.5 rounded-xl text-xs sm:text-sm flex items-center gap-2.5 border ';
+          if (isAns) {
+            rowCls += 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-400 dark:border-emerald-700 text-emerald-900 dark:text-emerald-100 font-semibold';
+          } else if (isUser && !isAns) {
+            rowCls += 'bg-rose-50 dark:bg-rose-950/50 border-rose-400 dark:border-rose-700 text-rose-900 dark:text-rose-100 font-semibold';
+          } else {
+            rowCls += 'bg-slate-50/60 dark:bg-slate-800/40 border-transparent text-slate-600 dark:text-slate-400';
+          }
+          return `
+            <div class="${rowCls}">
+              <span class="font-extrabold">${letters[oIdx]}.</span>
+              <span>${opt}</span>
+              ${isAns ? '<span class="ml-auto text-xs font-bold text-emerald-600 dark:text-emerald-400"><i class="fa-solid fa-check mr-1"></i>Đáp án đúng</span>' : ''}
+              ${isUser && !isAns ? '<span class="ml-auto text-xs font-bold text-rose-600 dark:text-rose-400"><i class="fa-solid fa-xmark mr-1"></i>Bạn chọn</span>' : ''}
+            </div>
+          `;
+        }).join('');
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold ${isCorrect ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300' : 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300'}">
+                Câu ${idx + 1} • ${isCorrect ? 'ĐÚNG' : (choice === undefined ? 'BỎ TRỐNG' : 'SAI')}
+              </span>
+              <span class="text-xs text-slate-400">Bài ${q.lesson} (Câu ${q.num})</span>
+            </div>
+          </div>
+          ${q.media ? renderMediaHTML(q.media) : ''}
+          <p class="font-bold text-sm sm:text-base text-slate-900 dark:text-white">${q.question}</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${optionsHtml}</div>
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
+            <strong class="text-emerald-700 dark:text-emerald-400"><i class="fa-solid fa-lightbulb mr-1"></i>Giải thích chi tiết:</strong> ${q.explanation}
+          </div>
+        `;
+        listEl.appendChild(card);
+      });
+
+      if (displayed === 0) {
+        listEl.innerHTML = `
+          <div class="text-center py-10 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 text-sm text-slate-500">
+            Không có câu hỏi nào thuộc mục lọc này.
+          </div>
+        `;
+      }
+    }
+
+    function retryWrongFromCurrent() {
+      const wrongQs = currentSession.questions.filter((q, idx) => currentSession.userAnswers[idx] !== q.answer);
+      if (wrongQs.length === 0) {
+        showToast('Bạn đã làm đúng hết tất cả các câu rồi!', 'success');
+        return;
+      }
+      startQuiz({
+        type: 'custom_list',
+        questions: wrongQs,
+        title: `Ôn lại ${wrongQs.length} câu làm sai`
+      });
+    }
+
+    function retrySameQuiz() {
+      if (currentSession.config) {
+        startQuiz(currentSession.config);
+      }
+    }
+
+    // =========================================================================
+    // 11. HỖ TRỢ PHÍM TẮT BÀN PHÍM (A, B, C, D / 1, 2, 3, 4 / MŨI TÊN / F)
+    // =========================================================================
+    document.addEventListener('keydown', (e) => {
+      // Chỉ kích hoạt khi đang ở màn hình làm bài và không mở modal
+      const isQuizVisible = !document.getElementById('view-quiz').classList.contains('hidden');
+      const isModalOpen = !document.getElementById('custom-modal').classList.contains('hidden') ||
+                          !document.getElementById('shortcut-modal').classList.contains('hidden');
+
+      if (!isQuizVisible || isModalOpen) return;
+
+      const key = e.key.toLowerCase();
+      if (key === 'a' || key === '1') selectOption(0);
+      else if (key === 'b' || key === '2') selectOption(1);
+      else if (key === 'c' || key === '3') selectOption(2);
+      else if (key === 'd' || key === '4') selectOption(3);
+      else if (key === 'arrowright' || key === 'enter') {
+        e.preventDefault();
+        nextQuestion();
+      } else if (key === 'arrowleft') {
+        e.preventDefault();
+        prevQuestion();
+      } else if (key === 'f') {
+        toggleFlagCurrent();
+      }
+    });
+
+    // Khởi chạy ứng dụng khi tải trang
+    window.addEventListener('DOMContentLoaded', () => {
+      loadAppState();
+      setSelectedMode(appState.selectedMode);
+    });
+  </script>
+</body>
+</html>
